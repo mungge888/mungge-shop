@@ -280,6 +280,9 @@
     display:flex;align-items:center;gap:6px;transition:all .15s;
   }
   .opt .sw{width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.25)}
+  .size-input{width:100%;padding:11px 13px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:#131822;color:var(--txt);font-size:14px;font-family:inherit;outline:none;transition:border-color .18s}
+  .size-input::placeholder{color:#6F7788}
+  .size-input:focus{border-color:rgba(232,192,96,.55)}
   .sheet-usdt{margin:4px 0 0;font-size:11.5px;color:#9A927C;letter-spacing:-.01em}
   .paycard{margin-top:10px;padding:12px;border-radius:12px;background:rgba(232,192,96,.05);border:1px solid rgba(232,192,96,.18)}
   .ncard .paycard{margin-top:4px}
@@ -444,7 +447,7 @@
 
     <div class="ncard">
       <h3 class="ntitle"><span>💳</span> 결제 · 문의</h3>
-      <div class="kv"><span>결제</span><b>계좌이체 · USDT (TRC-20)</b></div>
+      <div class="kv"><span>결제</span><b>USDT (TRC-20)</b></div>
       <div class="kv"><span>테더 환율</span><b id="noticeRate">—</b></div>
       <div class="kv"><span>문의 응대</span><b>10:00 ~ 24:00 (접수는 24시간)</b></div>
       <div class="kv"><span>담당</span><b>@mungge888</b></div>
@@ -506,7 +509,6 @@ const WALLET_CONFIG = {
 const SHOP_CONFIG = {
   contact: 'mungge888',                 // 1:1 문의 텔레그램 아이디 (@ 제외)
   channel: 'mungge_888',                // 공지 채널 아이디 (@ 제외)
-  bankNote: '계좌이체 계좌는 1:1 문의로 안내드립니다.',
   usdtNetwork: WALLET_CONFIG.network,
   usdtRate: WALLET_CONFIG.usdtRate,
   usdtWallet: WALLET_CONFIG.address
@@ -768,7 +770,7 @@ const backdrop  = $('#backdrop');
 
 let curCat = 'all';
 let curQuery = '';
-let sheetData = { product:null, size:null, color:null, pay:'계좌이체' };
+let sheetData = { product:null, size:'', color:null, pay:'USDT' };
 
 /* — 카테고리 pill 렌더 — */
 function countOf(key){
@@ -888,21 +890,15 @@ const SWATCH = {
 };
 
 /* — 결제 수단별 안내 박스 — */
-function payBoxHTML(method){
-  if (method === 'USDT') return walletCardHTML();
-  return `<div class="paycard">
-    <div class="payhead">
-      <span class="paybadge">계좌이체</span>
-      <span class="payok">● 문의 시 계좌 안내</span>
-    </div>
-    <p class="paynote" style="margin-top:0">${SHOP_CONFIG.bankNote} 입금자명은 주문자 성함과 동일하게 부탁드립니다.</p>
-  </div>`;
+function payBoxHTML(){
+  return walletCardHTML();
 }
 
 function openSheet(id){
   const p = PRODUCTS.find(x => x.id === id);
   if (!p) return;
-  sheetData = { product:p, size:p.sizes[0] || null, color:p.colors[0] || null, pay:'계좌이체' };
+  sheetData = { product:p, size:'', color:p.colors[0] || null, pay:'USDT' };
+  const sizeHint = p.sizes.length ? p.sizes.join(', ') : '단일 사이즈';
 
   sheetInner.innerHTML = `
     <div class="sheet-img">
@@ -916,17 +912,11 @@ function openSheet(id){
       <p class="sheet-usdt">${p.price ? usdtOf(p.price) + ' · 결제 시점 환율 기준' : '가격은 1:1 문의로 안내드립니다'}</p>
       <p class="sheet-desc">${p.desc}</p>
 
-      ${p.sizes.length ? `
       <div class="sect">
-        <div class="sect-h"><h4>사이즈</h4><span>${p.sizes.length}개 · 재고 확인 가능</span></div>
-        <div class="opts" data-group="size">
-          ${p.sizes.map(s => `<button class="opt${s===sheetData.size?' on':''}" type="button" data-size="${s}">${s}</button>`).join('')}
-        </div>
-      </div>` : `
-      <div class="sect">
-        <div class="sect-h"><h4>사이즈</h4><span>1가지</span></div>
-        <div class="opts"><span class="opt on" style="pointer-events:none">단일 사이즈</span></div>
-      </div>`}
+        <div class="sect-h"><h4>사이즈</h4><span>직접 입력${p.sizes.length ? ' (추천: ' + sizeHint + ')' : ''}</span></div>
+        <input class="size-input" id="sizeInput" type="text" autocomplete="off"
+               placeholder="사이즈 입력 (예: ${sizeHint})">
+      </div>
 
       <div class="sect">
         <div class="sect-h"><h4>컬러</h4><span>${p.colors.length}개</span></div>
@@ -937,12 +927,11 @@ function openSheet(id){
       </div>
 
       <div class="sect">
-        <div class="sect-h"><h4>결제 수단</h4><span>계좌이체 / USDT</span></div>
+        <div class="sect-h"><h4>결제 수단</h4><span>USDT (TRC-20)</span></div>
         <div class="opts" data-group="pay">
-          <button class="opt${sheetData.pay==='계좌이체'?' on':''}" type="button" data-pay="계좌이체">🏦 계좌이체</button>
-          <button class="opt${sheetData.pay==='USDT'?' on':''}" type="button" data-pay="USDT">🪙 USDT (TRC-20)</button>
+          <button class="opt on" type="button" data-pay="USDT">🪙 USDT (TRC-20)</button>
         </div>
-        <div data-paybox>${payBoxHTML(sheetData.pay)}</div>
+        <div data-paybox>${payBoxHTML()}</div>
       </div>
 
       <div class="specs">
@@ -978,16 +967,15 @@ function closeSheet(){
 backdrop.addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetEl.classList.contains('open')) closeSheet(); });
 
+sheetInner.addEventListener('input', e => {
+  if (e.target && e.target.id === 'sizeInput'){
+    sheetData.size = e.target.value.trim();
+  }
+});
+
 sheetInner.addEventListener('click', e => {
   if (e.target.closest('[data-close]')) { closeSheet(); return; }
 
-  const sizeBtn = e.target.closest('[data-size]');
-  if (sizeBtn){
-    sheetData.size = sizeBtn.dataset.size;
-    sheetInner.querySelectorAll('[data-group="size"] .opt').forEach(b => b.classList.toggle('on', b === sizeBtn));
-    haptic('light');
-    return;
-  }
   const colorBtn = e.target.closest('[data-color]');
   if (colorBtn){
     sheetData.color = colorBtn.dataset.color;
@@ -1000,13 +988,16 @@ sheetInner.addEventListener('click', e => {
     sheetData.pay = payBtn.dataset.pay;
     sheetInner.querySelectorAll('[data-group="pay"] .opt').forEach(b => b.classList.toggle('on', b === payBtn));
     const box = sheetInner.querySelector('[data-paybox]');
-    if (box) box.innerHTML = payBoxHTML(sheetData.pay);
+    if (box) box.innerHTML = payBoxHTML();
     haptic('light');
     return;
   }
   if (e.target.closest('[data-ask]')){
     const p = sheetData.product;
-    openLink(inquiryUrl(p, sheetData.size, sheetData.color, sheetData.pay));
+    const sizeInput = sheetInner.querySelector('#sizeInput');
+    const sizeVal = sizeInput ? sizeInput.value.trim() : sheetData.size;
+    sheetData.size = sizeVal;
+    openLink(inquiryUrl(p, sizeVal, sheetData.color, sheetData.pay));
     haptic('medium');
   }
 });
@@ -1015,9 +1006,9 @@ sheetInner.addEventListener('click', e => {
 function inquiryUrl(p, size, color, pay){
   const lines = ['[+888 멍게샵 주문·입금 문의]', '상품 : ' + p.title, '라인 : ' + p.line];
   lines.push('가격 : ' + won(p.price) + (p.price ? ' (' + usdtOf(p.price) + ')' : ''));
-  if (size)  lines.push('사이즈 : ' + size);
+  lines.push('사이즈 : ' + (size || '문의 시 확인'));
   if (color) lines.push('컬러 : ' + color);
-  lines.push('결제 : ' + (pay === 'USDT' ? 'USDT (TRC-20)' : '계좌이체'));
+  lines.push('결제 : USDT (TRC-20)');
   lines.push('재고와 입금 안내 부탁드립니다.');
   return 'https://t.me/' + CONTACT + '?text=' + encodeURIComponent(lines.join('\n'));
 }
@@ -1037,7 +1028,7 @@ function openLink(url){
 /* — 하단 CTA — */
 $('#ctaAsk').addEventListener('click', () => {
   haptic('medium');
-  openLink('https://t.me/' + CONTACT + '?text=' + encodeURIComponent('[+888 멍게샵 문의]\n문의드립니다.'));
+  openLink('https://t.me/' + CONTACT + '?text=' + encodeURIComponent('[+888 멍게샵 1:1 문의]\n상품명 :\n사이즈 :\n컬러 :\n결제 : USDT (TRC-20)\n문의 내용 : '));
 });
 $('#ctaChannel').addEventListener('click', () => {
   haptic('light');
