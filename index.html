@@ -747,7 +747,6 @@ function render(){
   metaEl.hidden = isNotice;
   emptyEl.hidden = isNotice || list.length > 0;
   searchWrap.style.display = isNotice ? 'none' : '';
-  $('#samplebar').style.display = isNotice ? 'none' : '';
 
   if (!isNotice){
     grid.innerHTML = list.map(cardHTML).join('');
