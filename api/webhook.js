@@ -61,14 +61,35 @@ module.exports = async (req, res) => {
                 await tg('deleteMessage', { chat_id: chat.id, message_id: msg.message_id });
             } else if (chat.type === 'private') {
                 if (uid && !msg.from.is_bot) {
+                    const kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 16).replace('T', ' ');
+                    const fullName = [msg.from.first_name, msg.from.last_name].filter(Boolean).join(' ') || '이름없음';
+                    const info = JSON.stringify({
+                        id: uid,
+                        username: msg.from.username ? '@' + msg.from.username : '',
+                        name: fullName,
+                        at: kst
+                    });
                     await kv(['SADD', 'bot_users', uid]);
+                    await kv(['HSET', 'bot_user_info', uid, info]);
                 }
 
-                if (uid === ADMIN_ID && (txt === '/통계' || txt === '/stats')) {
+                if (uid === ADMIN_ID && (txt === '/통계' || txt === '/stats' || txt === '/명단')) {
                     const cnt = await kv(['SCARD', 'bot_users']);
+                    const rawList = await kv(['HGETALL', 'bot_user_info']);
+                    const lines = [];
+                    if (Array.isArray(rawList)) {
+                        for (let i = 0; i < rawList.length; i += 2) {
+                            try {
+                                const uinfo = JSON.parse(rawList[i + 1]);
+                                const tag = uinfo.username ? `${uinfo.username} (${uinfo.name})` : `${uinfo.name} [ID:${uinfo.id}]`;
+                                lines.push(`• ${tag} · ${uinfo.at || ''}`);
+                            } catch (e) {}
+                        }
+                    }
+                    const preview = lines.slice(-30).reverse().join('\n');
                     await tg('sendMessage', {
                         chat_id: chat.id,
-                        text: `📊 현재 저장된 봇 이용자: ${cnt === null ? 'DB 미연결' : cnt + '명'}`
+                        text: `📊 현재 저장된 봇 이용자: ${cnt === null ? 'DB 미연결' : cnt + '명'}` + (preview ? `\n\n${preview}` : '')
                     });
                 } else if (uid === ADMIN_ID && (txt === '/공지' || txt.startsWith('/공지 ') || txt === '/broadcast' || txt.startsWith('/broadcast '))) {
                     const bodyText = txt.replace(/^\/(공지|broadcast)\s*/, '').trim();
