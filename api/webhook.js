@@ -1,6 +1,6 @@
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const CHANNEL_ID = process.env.CHANNEL_ID || '-1005950185159';
-const SHOP_URL = 'https://mungge888.github.io/mungge-shop/?v=12';
+const SHOP_URL = 'https://mungge888.github.io/mungge-shop/?v=13';
 
 async function tg(method, body) {
     const r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
