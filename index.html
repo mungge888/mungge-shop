@@ -349,9 +349,49 @@
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
   }
+  .sub-gate{
+    position:fixed; inset:0; z-index:9999;
+    background:rgba(11,13,18,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .sub-gate[hidden]{display:none!important}
+  .sub-card{
+    width:100%; max-width:360px; background:var(--card);
+    border:1px solid var(--gold-line); border-radius:20px;
+    padding:28px 22px 24px; text-align:center;
+    box-shadow:0 24px 60px rgba(0,0,0,.6);
+  }
+  .sub-badge{
+    display:inline-block; font-size:11px; font-weight:700; letter-spacing:.06em;
+    color:var(--gold); background:rgba(232,192,96,.12); border:1px solid var(--gold-line);
+    padding:4px 10px; border-radius:999px; margin-bottom:14px;
+  }
+  .sub-title{font-size:20px; font-weight:800; margin:0 0 8px; color:var(--txt); line-height:1.35}
+  .sub-desc{font-size:13.5px; color:var(--muted); margin:0 0 20px; line-height:1.55}
+  .sub-btn{
+    display:flex; align-items:center; justify-content:center; width:100%; height:48px;
+    border-radius:12px; font-size:15px; font-weight:700; text-decoration:none;
+    cursor:pointer; border:none; font-family:inherit; margin-top:10px;
+  }
+  .sub-btn-primary{background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#0B0D12}
+  .sub-btn-ghost{background:rgba(255,255,255,.06); color:var(--txt); border:1px solid var(--line)}
+  .sub-msg{font-size:12.5px; color:#F87171; margin:12px 0 0; min-height:18px}
 </style>
 </head>
 <body>
+
+<div id="subGate" class="sub-gate" hidden>
+  <div class="sub-card">
+    <div class="sub-badge">+888 멍게샵 · 회원 전용</div>
+    <h2 id="subTitle" class="sub-title">채널 구독 확인 중...</h2>
+    <p id="subDesc" class="sub-desc">잠시만 기다려 주세요.</p>
+    <div id="subActions" hidden>
+      <a id="subJoinBtn" class="sub-btn sub-btn-primary" href="https://t.me/mungge_888" target="_blank" rel="noopener">📢 멍게샵 채널 구독하기</a>
+      <button id="subCheckBtn" type="button" class="sub-btn sub-btn-ghost">✅ 구독 완료 · 입장하기</button>
+    </div>
+    <p id="subMsg" class="sub-msg"></p>
+  </div>
+</div>
 
 <!-- 인앱 상단바: 텔레그램 안에서는 숨겨집니다 -->
 <div class="topbar">
@@ -1089,6 +1129,73 @@ render();
       }
     })
     .catch(() => {});
+})();
+
+/* 채널 구독 게이트 */
+(function initSubGate(){
+  const gate = $('#subGate');
+  if (!gate) return;
+  const isLocal = location.protocol === 'file:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+  if (isLocal) return;
+
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const initData = (tg && tg.initData) ? tg.initData : '';
+  const titleEl = $('#subTitle');
+  const descEl = $('#subDesc');
+  const actionsEl = $('#subActions');
+  const joinBtn = $('#subJoinBtn');
+  const checkBtn = $('#subCheckBtn');
+  const msgEl = $('#subMsg');
+  const API_URL = 'https://mungge-shop.vercel.app/api/check-sub';
+
+  gate.hidden = false;
+
+  if (!initData) {
+    titleEl.textContent = '텔레그램에서 열어 주세요';
+    descEl.innerHTML = '멍게샵 스토어는 <b>@MUNGGE888_BOT</b><br>미니앱에서만 입장할 수 있어요.';
+    actionsEl.hidden = false;
+    joinBtn.textContent = '🤖 @MUNGGE888_BOT 열기';
+    joinBtn.href = 'https://t.me/MUNGGE888_BOT';
+    checkBtn.hidden = true;
+    return;
+  }
+
+  if (joinBtn) {
+    joinBtn.addEventListener('click', (e) => {
+      if (tg && typeof tg.openTelegramLink === 'function') {
+        e.preventDefault();
+        tg.openTelegramLink('https://t.me/mungge_888');
+      }
+    });
+  }
+
+  async function verify(fromUser) {
+    if (fromUser) msgEl.textContent = '구독 여부 다시 확인 중...';
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData })
+      });
+      const data = await res.json();
+      if (data && data.subscribed) {
+        gate.hidden = true;
+        return;
+      }
+      titleEl.textContent = '채널 구독 후 입장 가능';
+      descEl.innerHTML = '<b>@mungge_888</b> 채널 구독자만<br>전 품목 스토어를 보실 수 있어요.';
+      actionsEl.hidden = false;
+      msgEl.textContent = fromUser ? '아직 구독 확인이 안 됐어요. 채널 [구독/참여] 후 다시 눌러 주세요!' : '';
+    } catch (e) {
+      titleEl.textContent = '잠시 연결이 원활하지 않아요';
+      descEl.textContent = '아래 버튼을 눌러 다시 확인해 주세요.';
+      actionsEl.hidden = false;
+      msgEl.textContent = '';
+    }
+  }
+
+  if (checkBtn) checkBtn.addEventListener('click', () => verify(true));
+  verify(false);
 })();
 
 /* 테스트용 노출 (자동 점검 스크립트가 사용) */
