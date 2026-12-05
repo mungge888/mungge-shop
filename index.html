@@ -1076,6 +1076,40 @@ render();
   }
 
   if (checkBtn) checkBtn.addEventListener('click', () => verify(true));
+
+  /* 앱 전환 후 복귀(채널 나갔다 돌아옴) 또는 주요 클릭 시 재검증 */
+  let lastCheckAt = Date.now();
+  async function recheckIfNeeded(force) {
+    if (!gate.hidden) return;
+    if (!force && Date.now() - lastCheckAt < 4000) return;
+    lastCheckAt = Date.now();
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData })
+      });
+      const data = await res.json();
+      if (data && !data.subscribed) {
+        gate.hidden = false;
+        titleEl.textContent = '채널 구독 후 입장 가능';
+        descEl.innerHTML = '<b>@mungge_888</b> 채널 구독자만<br>전 품목 스토어를 보실 수 있어요.';
+        actionsEl.hidden = false;
+        msgEl.textContent = '채널 구독이 해제되어 다시 잠겼습니다.';
+      }
+    } catch (e) {}
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') recheckIfNeeded(true);
+  });
+  window.addEventListener('focus', () => recheckIfNeeded(true));
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.card, .pill, .fbtn, .sheet-btn, .qbtn')) {
+      recheckIfNeeded(false);
+    }
+  }, true);
+
   verify(false);
 })();
 
