@@ -37,7 +37,8 @@ const CAT_MAP = [
     ['bottom', ['하의', '데님', '바지', '청바지', '팬츠', '슬랙스', '반바지', '트레이닝', '하의·데님', 'bottom']],
     ['shoes', ['신발', '운동화', '스니커즈', '구두', '로퍼', '부츠', '슬리퍼', '샌들', 'shoes']],
     ['bag', ['가방', '백', '지갑', '클러치', '백팩', '토트', '크로스백', '숄더백', 'bag']],
-    ['watch', ['시계', '악세사리', '액세서리', '시계·악세사리', '반지', '목걸이', '팔찌', '모자', '벨트', '선글라스', 'watch']]
+    ['watch', ['시계', 'watch']],
+    ['acc', ['악세사리', '악세서리', '액세서리', '악세', '반지', '목걸이', '팔찌', '귀걸이', '모자', '벨트', '선글라스', '주얼리', 'acc']]
 ];
 
 const CAT_LABEL = {
@@ -46,7 +47,8 @@ const CAT_LABEL = {
     bottom: '하의·데님',
     shoes: '신발',
     bag: '가방',
-    watch: '시계·악세사리'
+    watch: '시계',
+    acc: '악세사리'
 };
 
 function parseCat(raw) {
@@ -138,6 +140,7 @@ module.exports = async (req, res) => {
             }
             if (Array.isArray(msg.sizes)) p.sizes = msg.sizes;
             if (msg.title) p.title = msg.title;
+            if (msg.cat) p.cat = msg.cat;
             await kv(['HSET', 'shop_products', String(msg.update_id), JSON.stringify(p)]);
             return res.status(200).json({ ok: true, product: p });
         }
