@@ -316,8 +316,14 @@
     position:sticky;bottom:0;z-index:3;margin:14px -18px 0;padding:14px 18px calc(16px + env(safe-area-inset-bottom));
     background:linear-gradient(180deg,rgba(16,20,27,0) 0%, #10141B 26%);
   }
+  .sheet-btns{display:flex;gap:8px;align-items:center}
+  .share-btn{
+    flex:0 0 auto;height:54px;padding:0 16px;border-radius:15px;border:1px solid rgba(232,192,96,.38);
+    background:#171C26;color:#F3D98B;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+  }
+  .share-btn:active{transform:translateY(1px)}
   .ask{
-    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border:0;border-radius:15px;
+    flex:1;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border:0;border-radius:15px;
     background:linear-gradient(180deg,#F7DE9B,#E3BA62 55%,#D3A54C);color:#1B1403;
     font-size:15px;font-weight:800;letter-spacing:-.02em;
     box-shadow:0 12px 28px rgba(232,192,96,.24), inset 0 1px 0 rgba(255,255,255,.5);
@@ -498,7 +504,7 @@
     <div class="ev-body">
       <span class="ev-pill"><span class="ev-dot"></span>EVENT · ~12/15까지</span>
       <p class="ev-title">멍게가 형님들께 <b>배민쿠폰 30만원</b> 쏩니다!</p>
-      <p class="ev-sub">채널 구독자 10명 추첨 (3만원권) · 터치해서 보기</p>
+      <p class="ev-sub">채널 구독자 10명 추첨 (배민 3만원권)</p>
     </div>
     <span class="ev-arrow">›</span>
   </div>
@@ -786,11 +792,14 @@ let sheetData = { product:null, size:'', color:null, pay:'USDT' };
 function countOf(key){
   return key === 'all' ? PRODUCTS.length : PRODUCTS.filter(p => p.cat === key).length;
 }
-pillsEl.innerHTML = CATEGORIES.map(c => {
-  const n = c.key === 'notice' ? '' : `<span class="n">${countOf(c.key)}</span>`;
-  return `<button class="pill${c.key==='all'?' on':''}" type="button" role="tab"
-            aria-selected="${c.key==='all'}" data-cat="${c.key}">${c.label}${n}</button>`;
-}).join('');
+function buildPills(){
+  pillsEl.innerHTML = CATEGORIES.map(c => {
+    const n = c.key === 'notice' ? '' : `<span class="n">${countOf(c.key)}</span>`;
+    return `<button class="pill${c.key===curCat?' on':''}" type="button" role="tab"
+              aria-selected="${c.key===curCat}" data-cat="${c.key}">${c.label}${n}</button>`;
+  }).join('');
+}
+buildPills();
 
 /* — 검색어 정규화 — */
 const norm = s => (s || '').toLowerCase().replace(/\s+/g, '');
@@ -847,11 +856,13 @@ function readyCardHTML(c){
 }
 
 /* — 목록 렌더 — */
+let productsLoaded = false;
+
 function render(){
   const q = norm(curQuery);
   const isNotice = curCat === 'notice';
   const list = isNotice ? [] : PRODUCTS.filter(p => (curCat === 'all' || p.cat === curCat) && matches(p, q));
-  const useReady = !isNotice && !q && (PRODUCTS.length === 0 || (curCat !== 'all' && list.length === 0));
+  const useReady = !isNotice && !q && productsLoaded && (PRODUCTS.length === 0 || (curCat !== 'all' && list.length === 0));
   const readyCats = useReady
     ? CATEGORIES.filter(c => c.key !== 'notice' && c.key !== 'all' && (curCat === 'all' || c.key === curCat))
     : [];
@@ -859,11 +870,14 @@ function render(){
   noticeEl.hidden = !isNotice;
   grid.hidden = isNotice;
   metaEl.hidden = isNotice;
-  emptyEl.hidden = isNotice || list.length > 0 || readyCats.length > 0;
+  emptyEl.hidden = isNotice || !productsLoaded || list.length > 0 || readyCats.length > 0;
   searchWrap.style.display = isNotice ? 'none' : '';
 
   if (!isNotice){
-    if (useReady){
+    if (!productsLoaded){
+      grid.innerHTML = '';
+      countEl.textContent = '상품 불러오는 중...';
+    } else if (useReady){
       grid.innerHTML = readyCats.map(readyCardHTML).join('');
       countEl.textContent = readyCats.length + '개 카테고리';
     } else {
@@ -998,8 +1012,11 @@ function openSheet(id){
       </div>
 
       <div class="sheet-cta">
-        <button class="ask" type="button" data-ask>🛍️ @${CONTACT} 주문하기</button>
-        <p class="hint">버튼을 누르면 @mungge888 1:1 채팅으로 바로 연결됩니다.</p>
+        <div class="sheet-btns">
+          <button class="share-btn" type="button" data-share>📤 공유</button>
+          <button class="ask" type="button" data-ask>🛍️ @${CONTACT} 주문하기</button>
+        </div>
+        <p class="hint">주문하기를 누르면 @mungge888 1:1 채팅으로 바로 연결됩니다.</p>
       </div>
     </div>`;
 
@@ -1057,6 +1074,16 @@ sheetInner.addEventListener('click', e => {
     const box = sheetInner.querySelector('[data-paybox]');
     if (box) box.innerHTML = payBoxHTML();
     haptic('light');
+    return;
+  }
+  if (e.target.closest('[data-share]')){
+    const p = sheetData.product;
+    if (p){
+      const pr = p.price ? `${won(p.price)} (${usdtOf(p.price)})` : '가격 문의';
+      const txt = `[+888 멍게샵] ${p.title}\n💰 ${pr}\n\n• 1대1 QC 검수 후 배송\n• 해외 7일 · 국내 2일\n\n👇 아래 링크 눌러서 멍게샵 바로 보기`;
+      openLink('https://t.me/share/url?url=' + encodeURIComponent('https://t.me/MUNGGE888_BOT?start=shop') + '&text=' + encodeURIComponent(txt));
+      haptic('medium');
+    }
     return;
   }
   if (e.target.closest('[data-ask]')){
@@ -1188,7 +1215,7 @@ render();
     if (mr) mr.textContent = '실시간 구글가 · 1 USDT ≈ ₩' + w;
   };
   setRateText();
-  fetch('https://open.er-api.com/v6/latest/USD')
+  fetch('https://open.er-api.com/v6/latest/USD?t=' + Date.now(), { cache: 'no-store' })
     .then(r => r.ok ? r.json() : null)
     .then(d => {
       if (d && d.rates && d.rates.KRW){
@@ -1303,15 +1330,16 @@ render();
 
 (async function loadProducts(){
   try {
-    const res = await fetch('https://mungge-shop.vercel.app/api/products?t=' + Date.now());
+    const res = await fetch('https://mungge-shop.vercel.app/api/products?t=' + Date.now(), { cache: 'no-store' });
     const data = await res.json();
     if (data && data.ok && Array.isArray(data.products)) {
       PRODUCTS.length = 0;
       data.products.forEach(p => PRODUCTS.push(p));
-      buildPills();
-      render();
     }
   } catch (e) {}
+  productsLoaded = true;
+  buildPills();
+  render();
 })();
 
 /* 테스트용 노출 (자동 점검 스크립트가 사용) */
