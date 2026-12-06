@@ -1069,9 +1069,15 @@ sheetInner.addEventListener('click', e => {
   }
 });
 
-/* — 문의 링크 생성 (바로 @mungge888 채팅으로 연결) — */
-function inquiryUrl(){
-  return 'https://t.me/' + CONTACT;
+/* — 문의 링크 생성 (상품·사이즈·결제 정보 자동 입력 후 @mungge888 채팅 연결) — */
+function inquiryUrl(p, sizeVal, color, pay){
+  if (!p) return 'https://t.me/' + CONTACT;
+  const lines = [`[멍게샵 문의] ${p.title}`];
+  if (p.price) lines.push(`• 가격: ${won(p.price)} (${usdtOf(p.price)})`);
+  if (sizeVal) lines.push(`• 사이즈: ${sizeVal}`);
+  if (color) lines.push(`• 컬러: ${color}`);
+  if (pay) lines.push(`• 결제: ${pay}`);
+  return 'https://t.me/' + CONTACT + '?text=' + encodeURIComponent(lines.join('\n'));
 }
 
 /* — 외부 링크 열기 (텔레그램 앱 안에서만 내부 링크로, 브라우저에서는 새 탭) — */
