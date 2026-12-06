@@ -28,9 +28,13 @@ module.exports = async (req, res) => {
     const raw = await kv(['HGETALL', 'shop_products']);
     const products = [];
     if (Array.isArray(raw)) {
+        const toUrl = (v) => (typeof v === 'string' && v.startsWith('http')) ? v : `https://mungge-shop.vercel.app/api/img?id=${encodeURIComponent(v)}`;
         for (let i = 0; i < raw.length; i += 2) {
             try {
-                products.push(JSON.parse(raw[i + 1]));
+                const p = JSON.parse(raw[i + 1]);
+                if (Array.isArray(p.images)) p.images = p.images.map(toUrl);
+                if (p.imgUrl) p.imgUrl = toUrl(p.imgUrl);
+                products.push(p);
             } catch (e) {}
         }
     }

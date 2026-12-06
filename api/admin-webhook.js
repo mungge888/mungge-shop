@@ -133,7 +133,9 @@ module.exports = async (req, res) => {
             const raw = await kv(['HGET', 'shop_products', String(msg.update_id)]);
             if (!raw) return res.status(200).json({ ok: false, error: 'not_found' });
             const p = JSON.parse(raw);
-            if (Array.isArray(msg.images) && msg.images.length) p.images = msg.images;
+            if (Array.isArray(msg.images) && msg.images.length) {
+                p.images = msg.images.map(v => (typeof v === 'string' && v.startsWith('http')) ? v : `https://mungge-shop.vercel.app/api/img?id=${encodeURIComponent(v)}`);
+            }
             if (Array.isArray(msg.sizes)) p.sizes = msg.sizes;
             if (msg.title) p.title = msg.title;
             await kv(['HSET', 'shop_products', String(msg.update_id), JSON.stringify(p)]);
