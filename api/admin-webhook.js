@@ -180,7 +180,7 @@ module.exports = async (req, res) => {
             const priceTxt = product.price ? `₩${product.price.toLocaleString('ko-KR')}` : '가격 문의';
             await tg('sendMessage', {
                 chat_id: chatId,
-                text: `✅ 미니앱 등록 완료! (#${id})\n• 카테고리: ${CAT_LABEL[product.cat]}\n• 상품명: ${product.title}\n• 가격: ${priceTxt}`
+                text: `✅ 미니앱 등록 완료! (#${id})\n• 카테고리: ${CAT_LABEL[product.cat]}\n• 상품명: ${product.title}\n• 가격: ${priceTxt}\n\n전달용 카드 만들기: /공유 ${id}`
             });
             return res.status(200).json({ ok: true });
         }
@@ -188,7 +188,7 @@ module.exports = async (req, res) => {
         if (txt === '/start' || txt === '/help' || txt === '/도움말') {
             const guide = await tg('sendMessage', {
                 chat_id: chatId,
-                text: '📌 *[멍게샵 상품 등록 방법]*\n\n사진 올릴 때 아래 순서대로 적어서 보내세요!\n`카테고리 / 브랜드 / 상품명 / 가격`\n\n예시:\n`시계 / 롤렉스 / 데이토나 헐크 / 850000`\n`패딩 / 몽클레어 / 마야 패딩 / 320000`\n\n• **카테고리**: `패딩` `상의` `하의` `신발` `가방` `시계`\n• `/목록` — 등록된 상품 보기\n• `/품절 번호` — 품절 전환 (예: `/품절 1`)\n• `/삭제 번호` — 상품 삭제 (예: `/삭제 1`)',
+                text: '📌 *[멍게샵 상품 등록 방법]*\n\n사진 올릴 때 아래 순서대로 적어서 보내세요!\n`카테고리 / 브랜드 / 상품명 / 가격`\n\n예시:\n`시계 / 롤렉스 / 데이토나 헐크 / 850000`\n`패딩 / 몽클레어 / 마야 패딩 / 320000`\n\n• **카테고리**: `패딩` `상의` `하의` `신발` `가방` `시계`\n• `/목록` — 등록된 상품 보기\n• `/공유 번호` — 그룹방 전달용 상품 카드 (예: `/공유 14`)\n• `/품절 번호` — 품절 전환 (예: `/품절 1`)\n• `/삭제 번호` — 상품 삭제 (예: `/삭제 1`)',
                 parse_mode: 'Markdown'
             });
             if (guide && guide.ok && guide.result && guide.result.message_id) {
@@ -224,6 +224,50 @@ module.exports = async (req, res) => {
                 chat_id: chatId,
                 text: del ? `🗑️ #${num} 상품을 삭제했습니다.` : `⚠️ #${num} 상품을 찾지 못했습니다.`
             });
+        } else if (txt.startsWith('/공유 ') || txt.startsWith('/share ')) {
+            const num = txt.replace(/^\/(공유|share)\s+/, '').replace('#', '').trim();
+            const raw = await kv(['HGET', 'shop_products', num]);
+            if (!raw) {
+                await tg('sendMessage', { chat_id: chatId, text: `⚠️ #${num} 상품을 찾지 못했습니다.` });
+            } else {
+                const p = JSON.parse(raw);
+                const rawImg = (Array.isArray(p.images) && p.images[0]) || p.imgUrl || '';
+                const m = String(rawImg).match(/[?&]id=([^&]+)/);
+                const photoRef = m ? decodeURIComponent(m[1]) : rawImg;
+                const priceTxt = p.price ? `₩${p.price.toLocaleString('ko-KR')}` : '가격 문의';
+                const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const caption = `<b>[+888 멍게샵] ${esc(p.title)}</b>\n💰 <b>${esc(priceTxt)}</b>\n\n• 1대1 QC 검수 후 배송\n• 해외 7일 · 국내 2일\n\n👇 아래 버튼 눌러서 바로 주문하세요!`;
+                const btnPrimary = {
+                    inline_keyboard: [[{
+                        text: '멍게샵 쇼핑몰 바로가기',
+                        url: 'https://t.me/MUNGGE888_BOT?start=shop',
+                        style: 'primary',
+                        icon_custom_emoji_id: '6098396777663178526'
+                    }]]
+                };
+                let sent = await tg('sendPhoto', {
+                    chat_id: chatId,
+                    photo: photoRef,
+                    caption,
+                    parse_mode: 'HTML',
+                    reply_markup: btnPrimary
+                });
+                if (!sent || !sent.ok) {
+                    sent = await tg('sendPhoto', {
+                        chat_id: chatId,
+                        photo: photoRef,
+                        caption,
+                        parse_mode: 'HTML',
+                        reply_markup: {
+                            inline_keyboard: [[{
+                                text: '🛍️ 멍게샵 쇼핑몰 바로가기',
+                                url: 'https://t.me/MUNGGE888_BOT?start=shop',
+                                style: 'primary'
+                            }]]
+                        }
+                    });
+                }
+            }
         } else if (txt.startsWith('/품절 ')) {
             const num = txt.replace('/품절 ', '').replace('#', '').trim();
             const raw = await kv(['HGET', 'shop_products', num]);
