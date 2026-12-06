@@ -133,6 +133,27 @@
   }
   .pill.on .n{color:rgba(28,21,5,.55)}
 
+  /* ── 브랜드 서브 필터 (시계 탭 전용) ── */
+  .brandbar{
+    display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+    animation:brandIn .22s ease both;
+  }
+  .brandbar[hidden]{display:none!important}
+  @keyframes brandIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .bchip{
+    flex:0 0 auto;display:flex;align-items:center;gap:4px;
+    padding:6px 12px;border-radius:999px;border:1px solid rgba(232,192,96,.18);
+    background:rgba(255,255,255,.03);color:#AEB6C4;font-size:12px;font-weight:600;
+    letter-spacing:-.01em;white-space:nowrap;transition:all .16s ease;
+  }
+  .bchip .bn{font-size:10.5px;font-weight:700;color:#6F7788}
+  .bchip.on{
+    background:rgba(232,192,96,.16);border-color:rgba(232,192,96,.62);color:#F6DE9E;
+    box-shadow:0 0 0 1px rgba(232,192,96,.12) inset;
+  }
+  .bchip.on .bn{color:rgba(246,222,158,.72)}
+
   /* ── 안내 스트립 ── */
   .samplebar{
     display:flex;gap:7px;align-items:flex-start;margin:4px 0 12px;padding:9px 12px;border-radius:11px;
@@ -522,6 +543,7 @@
       </label>
     </div>
     <nav class="pills" id="pills" aria-label="카테고리"></nav>
+    <nav class="brandbar" id="brandbar" aria-label="브랜드 필터" hidden></nav>
   </div>
 
   <div class="meta" id="meta"><span id="count">6개 카테고리</span><span id="metaRate" style="color:var(--gold);font-weight:700">실시간 구글가 · 1 USDT ≈ ₩1,317</span></div>
@@ -774,6 +796,7 @@ document.addEventListener('click', e => {
 
 const grid      = $('#grid');
 const pillsEl   = $('#pills');
+const brandbarEl= $('#brandbar');
 const searchWrap= $('#searchWrap');
 const qEl       = $('#q');
 const clearBtn  = $('#clearBtn');
@@ -786,6 +809,7 @@ const sheetInner= $('#sheetInner');
 const backdrop  = $('#backdrop');
 
 let curCat = 'all';
+let curBrand = 'all';
 let curQuery = '';
 let sheetData = { product:null, size:'', color:null, pay:'USDT' };
 
@@ -801,6 +825,23 @@ function buildPills(){
   }).join('');
 }
 buildPills();
+
+/* — 시계 브랜드 서브 필터 — */
+const BRANDS = ['롤렉스', '파텍 필립', '오데마 피게', '까르띠에', '파네라이', '오메가'];
+
+function brandCountOf(b){
+  return PRODUCTS.filter(p => p.cat === 'watch' && p.line === b).length;
+}
+function buildBrandBar(){
+  if (!brandbarEl) return;
+  const all = PRODUCTS.filter(p => p.cat === 'watch').length;
+  const items = [{ key:'all', label:'전체', n:all }]
+    .concat(BRANDS.map(b => ({ key:b, label:b, n:brandCountOf(b) })));
+  brandbarEl.innerHTML = items.map(c => `<button class="bchip${c.key===curBrand?' on':''}" type="button"
+      role="tab" aria-selected="${c.key===curBrand}" data-brand="${c.key}">${c.label}<span class="bn">${c.n}</span></button>`).join('');
+  brandbarEl.hidden = curCat !== 'watch';
+}
+buildBrandBar();
 
 /* — 검색어 정규화 — */
 const norm = s => (s || '').toLowerCase().replace(/\s+/g, '');
@@ -862,7 +903,9 @@ let productsLoaded = false;
 function render(){
   const q = norm(curQuery);
   const isNotice = curCat === 'notice';
-  const list = isNotice ? [] : PRODUCTS.filter(p => (curCat === 'all' || p.cat === curCat) && matches(p, q));
+  const brandOn = curCat === 'watch' && curBrand !== 'all';
+  const list = isNotice ? [] : PRODUCTS.filter(p => (curCat === 'all' || p.cat === curCat)
+    && (!brandOn || p.line === curBrand) && matches(p, q));
   const useReady = !isNotice && !q && productsLoaded && (PRODUCTS.length === 0 || (curCat !== 'all' && list.length === 0));
   const readyCats = useReady
     ? CATEGORIES.filter(c => c.key !== 'notice' && c.key !== 'all' && (curCat === 'all' || c.key === curCat))
@@ -892,6 +935,15 @@ function render(){
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', String(on));
   });
+
+  if (brandbarEl){
+    brandbarEl.hidden = isNotice || curCat !== 'watch';
+    brandbarEl.querySelectorAll('.bchip').forEach(b => {
+      const on = b.dataset.brand === curBrand;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+  }
 }
 
 /* — 탭 클릭 — */
@@ -899,6 +951,17 @@ pillsEl.addEventListener('click', e => {
   const btn = e.target.closest('.pill');
   if (!btn) return;
   curCat = btn.dataset.cat;
+  curBrand = 'all';
+  haptic('light');
+  render();
+  if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* — 브랜드 칩 클릭 (시계 탭) — */
+if (brandbarEl) brandbarEl.addEventListener('click', e => {
+  const btn = e.target.closest('.bchip');
+  if (!btn) return;
+  curBrand = btn.dataset.brand;
   haptic('light');
   render();
   if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1340,6 +1403,7 @@ render();
   } catch (e) {}
   productsLoaded = true;
   buildPills();
+  buildBrandBar();
   render();
 })();
 
@@ -1352,10 +1416,12 @@ window.__munggeShop = {
   walletCardHTML: walletCardHTML,
   copyWallet: copyWallet,
   render: render,
+  buildBrandBar: buildBrandBar,
+  brands: BRANDS,
   openSheet: openSheet,
   closeSheet: closeSheet,
   inquiryUrl: inquiryUrl,
-  state: () => ({ cat: curCat, query: curQuery, sheet: { id: sheetData.product && sheetData.product.id, size: sheetData.size, color: sheetData.color, pay: sheetData.pay } })
+  state: () => ({ cat: curCat, brand: curBrand, query: curQuery, sheet: { id: sheetData.product && sheetData.product.id, size: sheetData.size, color: sheetData.color, pay: sheetData.pay } })
 };
 </script>
 </body>
