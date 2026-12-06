@@ -140,6 +140,7 @@ module.exports = async (req, res) => {
             }
             if (Array.isArray(msg.sizes)) p.sizes = msg.sizes;
             if (msg.imgUrl) p.imgUrl = msg.imgUrl;
+            if (msg.price !== undefined) p.price = Number(msg.price) || 0;
             if (msg.title) p.title = msg.title;
             if (msg.cat) p.cat = msg.cat;
             await kv(['HSET', 'shop_products', String(msg.update_id), JSON.stringify(p)]);
