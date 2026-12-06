@@ -551,6 +551,12 @@
   <!-- ─── 상품 그리드 ─── -->
   <section class="grid" id="grid" aria-live="polite"></section>
 
+  <div id="inqBanner" style="margin:18px 0 4px;padding:18px 16px;border-radius:18px;background:var(--card);border:1px solid rgba(230,199,117,.38)">
+    <div style="font-size:15.5px;font-weight:700;color:#F2F5FA">찾는 상품이 없으신가요?</div>
+    <p style="margin:6px 0 14px;font-size:13px;line-height:1.55;color:#B8C0D0">상품이 많아 전부 올리지 못했어요.<br><span style="color:var(--gold)">원하시는 사진·모델명 보내주시면 바로 안내해 드립니다!</span></p>
+    <button type="button" id="inqBannerBtn" style="width:100%;padding:12px 14px;border:0;border-radius:12px;background:var(--gold);color:#0F1116;font-size:14px;font-weight:700;cursor:pointer">1:1 상품 문의하기</button>
+  </div>
+
   <!-- ─── 공지·안내 ─── -->
   <section class="notice" id="notice" hidden>
     <div class="ncard hi" style="border-color:rgba(104,242,214,.42)">
@@ -913,6 +919,8 @@ function render(){
 
   noticeEl.hidden = !isNotice;
   grid.hidden = isNotice;
+  const inqB = $('#inqBanner');
+  if (inqB) inqB.hidden = isNotice;
   metaEl.hidden = isNotice;
   emptyEl.hidden = isNotice || !productsLoaded || list.length > 0 || readyCats.length > 0;
   searchWrap.style.display = isNotice ? 'none' : '';
@@ -1227,6 +1235,13 @@ if (evBannerEl) {
   evBannerEl.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEvSheet(); }
   });
+  const inqBtn = $('#inqBannerBtn');
+  if (inqBtn) {
+    inqBtn.addEventListener('click', () => {
+      haptic('light');
+      openLink('https://t.me/' + CONTACT + '?text=' + encodeURIComponent('[멍게샵 상품 문의]\n찾는 상품/모델명: '));
+    });
+  }
 }
 
 /* — 공지 탭 안의 링크도 텔레그램 앱에서 안전하게 열기 — */
