@@ -139,6 +139,7 @@ module.exports = async (req, res) => {
                 p.images = msg.images.map(v => (typeof v === 'string' && v.startsWith('http')) ? v : `https://mungge-shop.vercel.app/api/img?id=${encodeURIComponent(v)}`);
             }
             if (Array.isArray(msg.sizes)) p.sizes = msg.sizes;
+            if (msg.imgUrl) p.imgUrl = msg.imgUrl;
             if (msg.title) p.title = msg.title;
             if (msg.cat) p.cat = msg.cat;
             await kv(['HSET', 'shop_products', String(msg.update_id), JSON.stringify(p)]);
