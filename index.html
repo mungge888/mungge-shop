@@ -826,7 +826,7 @@ function cardHTML(p){
       <p class="price">${won(p.price)}</p>
       <p class="usdt">${p.price ? usdtOf(p.price) : '가격 문의'}</p>
       ${(p.sizes && p.sizes.length) ? `<div class="csizes">${cardSizeChips(p)}</div>` : ''}
-      <button class="mini" type="button" tabindex="-1">${p.stock?'1:1 문의하기':'입고 알림 문의'}</button>
+      <button class="mini" type="button" tabindex="-1">${p.stock?'주문하기':'입고 알림 문의'}</button>
     </div>
   </article>`;
 }
@@ -998,7 +998,7 @@ function openSheet(id){
       </div>
 
       <div class="sheet-cta">
-        <button class="ask" type="button" data-ask>💬 @${CONTACT} 1:1 문의하기</button>
+        <button class="ask" type="button" data-ask>🛍️ @${CONTACT} 주문하기</button>
         <p class="hint">버튼을 누르면 @mungge888 1:1 채팅으로 바로 연결됩니다.</p>
       </div>
     </div>`;
@@ -1072,7 +1072,7 @@ sheetInner.addEventListener('click', e => {
 /* — 문의 링크 생성 (상품·사이즈·결제 정보 자동 입력 후 @mungge888 채팅 연결) — */
 function inquiryUrl(p, sizeVal, color, pay){
   if (!p) return 'https://t.me/' + CONTACT;
-  const lines = [`[멍게샵 문의] ${p.title}`];
+  const lines = [`[멍게샵 주문] ${p.title}`];
   if (p.price) lines.push(`• 가격: ${won(p.price)} (${usdtOf(p.price)})`);
   if (sizeVal) lines.push(`• 사이즈: ${sizeVal}`);
   if (color) lines.push(`• 컬러: ${color}`);
