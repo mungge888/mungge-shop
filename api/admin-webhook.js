@@ -129,6 +129,17 @@ module.exports = async (req, res) => {
 
         const txt = (msg.text || '').trim();
 
+        if (msg.update_id) {
+            const raw = await kv(['HGET', 'shop_products', String(msg.update_id)]);
+            if (!raw) return res.status(200).json({ ok: false, error: 'not_found' });
+            const p = JSON.parse(raw);
+            if (Array.isArray(msg.images) && msg.images.length) p.images = msg.images;
+            if (Array.isArray(msg.sizes)) p.sizes = msg.sizes;
+            if (msg.title) p.title = msg.title;
+            await kv(['HSET', 'shop_products', String(msg.update_id), JSON.stringify(p)]);
+            return res.status(200).json({ ok: true, product: p });
+        }
+
         if (msg.photo && msg.photo.length > 0) {
             const parsed = parseCaption(msg.caption);
             if (!parsed || !parsed.title) {
