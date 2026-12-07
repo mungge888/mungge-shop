@@ -15,7 +15,7 @@ const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST
 const ADMIN_IDS = new Set(['8238353945', '8827889695']);
 const CHANNEL = '@albamon_com';                       // -1005875482711
 const CHANNEL_URL = 'https://t.me/albamon_com';
-const CS_URL = 'https://t.me/albamon_cs';
+const CS_URL = 'https://t.me/albamon_ceo';
 
 const LINK_RE = /(https?:\/\/|www\.|t\.me\/|telegram\.me\/)/i;
 
@@ -30,7 +30,7 @@ const WELCOME_TEXT =
 const WELCOME_KEYBOARD = {
     inline_keyboard: [
         [{ text: '📢 공지채널', url: CHANNEL_URL }],
-        [{ text: '💬 문의하기 (@albamon_cs)', url: CS_URL }]
+        [{ text: '💬 문의하기 (@albamon_ceo)', url: CS_URL }]
     ]
 };
 
@@ -38,6 +38,7 @@ const GATE_TEXT =
     '📢 <b>채팅 전에 공지채널 구독이 필요합니다</b>\n\n' +
     '{mention} 님, 아래 <b>[📢 공지채널 구독하기]</b> 를 눌러 구독한 뒤\n' +
     '<b>[✅ 구독 완료 (채팅 풀기)]</b> 버튼을 눌러 주세요.\n\n' +
+    '💬 제휴 및 모든 문의 : <a href="https://t.me/albamon_ceo">@albamon_ceo</a>\n\n' +
     '<i>확인이 끝나면 이 안내는 자동으로 삭제됩니다.</i>';
 
 const WELCOME_GATE_TEXT =
@@ -45,6 +46,7 @@ const WELCOME_GATE_TEXT =
     '▪️ 마약, 신협, 음란물 관련 게시글 금지\n' +
     '▪️ 구인·구직 외 비제휴 업체 홍보 금지\n' +
     '▪️ 규정 2회 위반시 영구 벤\n\n' +
+    '💬 제휴 및 모든 문의 : <a href="https://t.me/albamon_ceo">@albamon_ceo</a>\n\n' +
     '📢 아래 공지채널(@albamon_com) 구독 후 <b>[구독 완료]</b>를 누르시면 이 안내가 사라지고 채팅이 열립니다!';
 
 function gateKeyboard(userId) {
