@@ -573,7 +573,7 @@
     <nav class="brandbar" id="brandbar" aria-label="브랜드 필터" hidden></nav>
   </div>
 
-  <div class="meta" id="meta"><span id="count">6개 카테고리</span><span id="metaRate" style="color:var(--gold);font-weight:700">실시간 구글가 · 1 USDT ≈ ₩1,317</span></div>
+  <div class="meta" id="meta"><span id="count">6개 카테고리</span><span id="metaRate" style="color:var(--gold);font-weight:700">실시간 환율 · 1 USDT ≈ ₩1,317</span></div>
 
   <!-- ─── 상품 그리드 ─── -->
   <section class="grid" id="grid" aria-live="polite"></section>
@@ -1129,7 +1129,7 @@ function openSheet(id){
       <div class="sheet-meta"><span class="sheet-line">${p.line || ''}</span><span class="ship-pill ${shipKey(p)}">${shipLabel(p)}</span></div>
       <h2 class="sheet-title" id="sheetTitle">${p.title}</h2>
       <p class="sheet-price">${won(p.price)}</p>
-      <p class="sheet-usdt">${p.price ? usdtOf(p.price) + ' · 실시간 구글가' : '가격은 1:1 문의로 안내드립니다'}</p>
+      <p class="sheet-usdt">${p.price ? usdtOf(p.price) + ' · 실시간 환율' : '가격은 1:1 문의로 안내드립니다'}</p>
       <p class="sheet-desc">${p.desc || ''}</p>
 
       <div class="sect">
