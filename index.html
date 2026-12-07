@@ -154,6 +154,22 @@
   }
   .bchip.on .bn{color:rgba(246,222,158,.72)}
 
+  /* ── 배송 구분 필터 (국내 / 해외) ── */
+  .ships{display:flex;gap:7px;overflow-x:auto;padding:0 14px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .ships[hidden]{display:none!important}
+  .schip{
+    flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:7px 13px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.03);color:#AEB6C4;
+    font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;transition:all .16s ease;
+  }
+  .schip .n{font-size:10.5px;font-weight:700;color:#6F7788}
+  .schip.on{background:rgba(232,192,96,.16);border-color:rgba(232,192,96,.62);color:#F6DE9E}
+  .schip.on .n{color:rgba(246,222,158,.72)}
+  .schip[data-ship="kr"].on{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.55);color:#7EE7BE}
+  .schip[data-ship="kr"].on .n{color:rgba(126,231,190,.72)}
+  .schip[data-ship="ov"].on{background:rgba(120,170,255,.14);border-color:rgba(120,170,255,.5);color:#A8C8FF}
+  .schip[data-ship="ov"].on .n{color:rgba(168,200,255,.72)}
+
   /* ── 안내 스트립 ── */
   .samplebar{
     display:flex;gap:7px;align-items:flex-start;margin:4px 0 12px;padding:9px 12px;border-radius:11px;
@@ -188,6 +204,12 @@
   .tag{top:9px;left:9px;background:rgba(10,12,17,.62);color:#E8C060;border:1px solid rgba(232,192,96,.28)}
   .stock{top:9px;right:9px;background:rgba(10,12,17,.62);color:#DFE4EC;border:1px solid rgba(255,255,255,.14)}
   .stock.sold{color:#A9B1C0;border-color:rgba(255,255,255,.10)}
+  .ship-badge{
+    position:absolute;z-index:2;left:9px;bottom:9px;font-size:9.5px;font-weight:800;letter-spacing:.02em;
+    padding:4px 7px;border-radius:6px;backdrop-filter:blur(6px);
+  }
+  .ship-badge.kr{background:rgba(8,32,26,.78);color:#7EE7BE;border:1px solid rgba(52,211,153,.45)}
+  .ship-badge.ov{background:rgba(10,18,34,.78);color:#A8C8FF;border:1px solid rgba(120,170,255,.42)}
   .cbody{display:flex;flex-direction:column;gap:4px;padding:11px 11px 12px;flex:1}
   .cbody .mini{margin-top:10px}
   .cname{margin:0;font-size:14px;font-weight:600;line-height:1.35;letter-spacing:-.02em;
@@ -294,6 +316,10 @@
   }
   .sheet-body{padding:14px 18px 0;position:relative;z-index:2}
   .sheet-line{font-size:11.5px;letter-spacing:.02em;color:var(--gold);text-transform:uppercase;font-weight:700}
+  .sheet-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:19px}
+  .ship-pill{font-size:10.5px;font-weight:800;letter-spacing:.02em;padding:3px 8px;border-radius:999px}
+  .ship-pill.kr{color:#7EE7BE;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.42)}
+  .ship-pill.ov{color:#A8C8FF;background:rgba(120,170,255,.12);border:1px solid rgba(120,170,255,.4)}
   .sheet-title{margin:5px 0 0;font-size:21px;font-weight:800;letter-spacing:-.03em;line-height:1.28}
   .sheet-price{margin:9px 0 0;font-size:20px;font-weight:800;color:var(--gold);letter-spacing:-.02em}
   .sheet-price small{font-size:11px;color:#8B8471;font-weight:600;margin-left:6px;letter-spacing:0}
@@ -543,6 +569,7 @@
       </label>
     </div>
     <nav class="pills" id="pills" aria-label="카테고리"></nav>
+    <nav class="ships" id="ships" aria-label="배송 구분"></nav>
     <nav class="brandbar" id="brandbar" aria-label="브랜드 필터" hidden></nav>
   </div>
 
@@ -709,7 +736,7 @@ const CATEGORIES = [
   { key:'top',    label:'상의·니트' },
   { key:'bottom', label:'하의·데님' },
   { key:'shoes',  label:'신발' },
-  { key:'bag',    label:'가방' },
+  { key:'bag',    label:'가방·지갑' },
   { key:'watch',  label:'시계' },
   { key:'acc',    label:'악세사리' }
 ];
@@ -802,6 +829,7 @@ document.addEventListener('click', e => {
 
 const grid      = $('#grid');
 const pillsEl   = $('#pills');
+const shipsEl   = $('#ships');
 const brandbarEl= $('#brandbar');
 const searchWrap= $('#searchWrap');
 const qEl       = $('#q');
@@ -816,6 +844,7 @@ const backdrop  = $('#backdrop');
 
 let curCat = 'all';
 let curBrand = 'all';
+let curShip = 'all';
 let curQuery = '';
 let sheetData = { product:null, size:'', color:null, pay:'USDT' };
 
@@ -832,15 +861,24 @@ function buildPills(){
 }
 buildPills();
 
-/* — 시계 브랜드 서브 필터 — */
-const BRANDS = ['롤렉스', '파텍 필립', '오데마 피게', '까르띠에', '파네라이', '오메가'];
+/* — 시계 브랜드 서브 필터 (상품 데이터에서 자동 구성) — */
+let BRANDS = [];
+function brandList(){
+  const m = new Map();
+  PRODUCTS.filter(p => p.cat === 'watch' && p.line).forEach(p => m.set(p.line, (m.get(p.line) || 0) + 1));
+  return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko')).map(([b]) => b);
+}
 
+function inShip(p){
+  return curShip === 'all' || (p.ship === 'kr' ? 'kr' : 'ov') === curShip;
+}
 function brandCountOf(b){
-  return PRODUCTS.filter(p => p.cat === 'watch' && p.line === b).length;
+  return PRODUCTS.filter(p => p.cat === 'watch' && p.line === b && inShip(p)).length;
 }
 function buildBrandBar(){
   if (!brandbarEl) return;
-  const all = PRODUCTS.filter(p => p.cat === 'watch').length;
+  BRANDS = brandList();
+  const all = PRODUCTS.filter(p => p.cat === 'watch' && inShip(p)).length;
   const items = [{ key:'all', label:'전체', n:all }]
     .concat(BRANDS.map(b => ({ key:b, label:b, n:brandCountOf(b) })));
   brandbarEl.innerHTML = items.map(c => `<button class="bchip${c.key===curBrand?' on':''}" type="button"
@@ -848,6 +886,25 @@ function buildBrandBar(){
   brandbarEl.hidden = curCat !== 'watch';
 }
 buildBrandBar();
+
+/* — 배송 구분 필터 — */
+const SHIP_LABEL = { kr:'🇰🇷 국내배송', ov:'✈️ 해외배송' };
+const shipKey = p => p.ship === 'kr' ? 'kr' : 'ov';
+const shipLabel = p => SHIP_LABEL[shipKey(p)];
+function buildShips(){
+  if (!shipsEl) return;
+  const base = PRODUCTS.filter(p => curCat === 'all' || p.cat === curCat);
+  const n = { all: base.length, kr: base.filter(p => shipKey(p) === 'kr').length, ov: base.filter(p => shipKey(p) === 'ov').length };
+  const items = [
+    { key:'all', label:'배송 전체', n:n.all },
+    { key:'kr',  label:'🇰🇷 국내배송', n:n.kr },
+    { key:'ov',  label:'✈️ 해외배송', n:n.ov }
+  ];
+  shipsEl.innerHTML = items.map(c => `<button class="schip${c.key===curShip?' on':''}" type="button"
+      role="tab" aria-selected="${c.key===curShip}" data-ship="${c.key}">${c.label}<span class="n">${c.n}</span></button>`).join('');
+  shipsEl.hidden = curCat === 'notice';
+}
+buildShips();
 
 /* — 검색어 정규화 — */
 const norm = s => (s || '').toLowerCase().replace(/\s+/g, '');
@@ -871,10 +928,12 @@ function cardHTML(p){
   const imgSrc = p.imgUrl || IMAGES[p.img] || IMAGES.avatar;
   const tagTxt = p.line || '멍게샵';
   const subTxt = (p.colors && p.colors.length) ? p.colors.join(' · ') : (p.desc || '');
+  const sk = shipKey(p);
   return `<article class="card" data-id="${p.id}" role="button" tabindex="0" aria-label="${p.title} 상세 보기">
     <div class="thumb">
       <img src="${imgSrc}" alt="${p.title}" width="520" height="520" loading="lazy" decoding="async">
       <span class="tag">${tagTxt}</span>
+      <span class="ship-badge ${sk}">${SHIP_LABEL[sk]}</span>
       ${p.stock ? '' : '<span class="stock sold">SOLD OUT</span>'}
     </div>
     <div class="cbody">
@@ -911,8 +970,11 @@ function render(){
   const isNotice = curCat === 'notice';
   const brandOn = curCat === 'watch' && curBrand !== 'all';
   const list = isNotice ? [] : PRODUCTS.filter(p => (curCat === 'all' || p.cat === curCat)
-    && (!brandOn || p.line === curBrand) && matches(p, q));
-  const useReady = !isNotice && !q && productsLoaded && (PRODUCTS.length === 0 || (curCat !== 'all' && list.length === 0));
+    && inShip(p) && (!brandOn || p.line === curBrand) && matches(p, q));
+  buildShips();
+  buildBrandBar();
+  const useReady = !isNotice && !q && productsLoaded && curShip === 'all'
+    && (PRODUCTS.length === 0 || (curCat !== 'all' && list.length === 0));
   const readyCats = useReady
     ? CATEGORIES.filter(c => c.key !== 'notice' && c.key !== 'all' && (curCat === 'all' || c.key === curCat))
     : [];
@@ -959,6 +1021,17 @@ pillsEl.addEventListener('click', e => {
   const btn = e.target.closest('.pill');
   if (!btn) return;
   curCat = btn.dataset.cat;
+  curBrand = 'all';
+  haptic('light');
+  render();
+  if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* — 배송 구분 칩 클릭 — */
+if (shipsEl) shipsEl.addEventListener('click', e => {
+  const btn = e.target.closest('.schip');
+  if (!btn) return;
+  curShip = btn.dataset.ship;
   curBrand = 'all';
   haptic('light');
   render();
@@ -1048,7 +1121,7 @@ function openSheet(id){
       <button class="sheet-close" type="button" aria-label="닫기" data-close>✕</button>
     </div>
     <div class="sheet-body">
-      <p class="sheet-line">${p.line || ''}</p>
+      <div class="sheet-meta"><span class="sheet-line">${p.line || ''}</span><span class="ship-pill ${shipKey(p)}">${shipLabel(p)}</span></div>
       <h2 class="sheet-title" id="sheetTitle">${p.title}</h2>
       <p class="sheet-price">${won(p.price)}</p>
       <p class="sheet-usdt">${p.price ? usdtOf(p.price) + ' · 실시간 구글가' : '가격은 1:1 문의로 안내드립니다'}</p>
@@ -1078,7 +1151,7 @@ function openSheet(id){
 
       <div class="specs">
         <div class="kv"><span>검수</span><b>1대1 QC 검수 후 배송</b></div>
-        <div class="kv"><span>배송기간</span><b>해외 7일 · 국내 2일</b></div>
+        <div class="kv"><span>배송</span><b>${shipKey(p) === 'kr' ? '🇰🇷 국내배송 · 1~2일 출고' : '✈️ 해외배송 · 약 7일'}</b></div>
         <div class="kv"><span>교환</span><b>수령 후 24시간 내 · 사이즈 1회</b></div>
         <div class="kv"><span>재고</span><b style="color:${p.stock?'#7ED9B0':'#C9A6A6'}">${p.stock?'문의 가능':'품절 · 입고 알림 문의'}</b></div>
       </div>
@@ -1152,7 +1225,7 @@ sheetInner.addEventListener('click', e => {
     const p = sheetData.product;
     if (p){
       const pr = p.price ? `${won(p.price)} (${usdtOf(p.price)})` : '가격 문의';
-      const txt = `[+888 멍게샵] ${p.title}\n💰 ${pr}\n\n• 1대1 QC 검수 후 배송\n• 해외 7일 · 국내 2일\n\n👇 아래 링크 눌러서 멍게샵 바로 보기`;
+      const txt = `[+888 멍게샵] [${shipKey(p) === 'kr' ? '국내배송' : '해외배송'}] ${[p.line, p.title].filter(Boolean).join(' ')}\n💰 ${pr}\n\n• 1대1 QC 검수 후 배송\n• ${shipKey(p) === 'kr' ? '국내 1~2일 출고' : '해외 약 7일'}\n\n👇 아래 링크 눌러서 멍게샵 바로 보기`;
       openLink('https://t.me/share/url?url=' + encodeURIComponent('https://t.me/MUNGGE888_BOT?start=shop') + '&text=' + encodeURIComponent(txt));
       haptic('medium');
     }
@@ -1171,8 +1244,10 @@ sheetInner.addEventListener('click', e => {
 /* — 문의 링크 생성 (상품·사이즈·결제 정보 자동 입력 후 @mungge888 채팅 연결) — */
 function inquiryUrl(p, sizeVal, color, pay){
   if (!p) return 'https://t.me/' + CONTACT;
-  const lines = [`[멍게샵 주문] ${p.title}`];
+  const ship = p.ship === 'kr' ? '국내배송' : '해외배송';
+  const lines = [`[멍게샵 주문] [${ship}] ${[p.line, p.title].filter(Boolean).join(' ')}`];
   if (p.price) lines.push(`• 가격: ${won(p.price)} (${usdtOf(p.price)})`);
+  lines.push(`• 배송: ${ship}`);
   if (sizeVal) lines.push(`• 사이즈: ${sizeVal}`);
   if (color) lines.push(`• 컬러: ${color}`);
   if (pay) lines.push(`• 결제: ${pay}`);
@@ -1419,6 +1494,7 @@ render();
   productsLoaded = true;
   buildPills();
   buildBrandBar();
+  buildShips();
   render();
 })();
 
@@ -1436,7 +1512,7 @@ window.__munggeShop = {
   openSheet: openSheet,
   closeSheet: closeSheet,
   inquiryUrl: inquiryUrl,
-  state: () => ({ cat: curCat, brand: curBrand, query: curQuery, sheet: { id: sheetData.product && sheetData.product.id, size: sheetData.size, color: sheetData.color, pay: sheetData.pay } })
+  state: () => ({ cat: curCat, brand: curBrand, ship: curShip, query: curQuery, sheet: { id: sheetData.product && sheetData.product.id, size: sheetData.size, color: sheetData.color, pay: sheetData.pay } })
 };
 </script>
 </body>
