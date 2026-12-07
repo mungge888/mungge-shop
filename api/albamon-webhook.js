@@ -40,6 +40,13 @@ const GATE_TEXT =
     '<b>[✅ 구독 완료 (채팅 풀기)]</b> 버튼을 눌러 주세요.\n\n' +
     '<i>확인이 끝나면 이 안내는 자동으로 삭제됩니다.</i>';
 
+const WELCOME_GATE_TEXT =
+    '👋 {mention}님, <b>[알바몬_블랙머니 | 구인구직]</b> 오신 걸 환영합니다!\n\n' +
+    '▪️ 마약, 신협, 음란물 관련 게시글 금지\n' +
+    '▪️ 구인·구직 외 비제휴 업체 홍보 금지\n' +
+    '▪️ 규정 2회 위반시 영구 벤\n\n' +
+    '📢 아래 공지채널(@albamon_com) 구독 후 <b>[구독 완료]</b>를 누르시면 이 안내가 사라지고 채팅이 열립니다!';
+
 function gateKeyboard(userId) {
     return {
         inline_keyboard: [
@@ -180,18 +187,19 @@ async function unrestrictMember(chatId, userId) {
     });
 }
 
-// ── 구독 안내 (사용자당 하나만, 새로 보낼 때 이전 안내 삭제) ────────────────
-async function sendGate(chatId, user) {
+// ── 구독 안내 (사용자당 하나 유지) ────────────────────────────────────────
+// kind: 'gate' = 이미 방에 있는 미구독자가 글을 썼을 때, 'welcome' = 입장 직후
+async function sendGate(chatId, user, kind) {
     const key = `albamon_gate:${chatId}:${user.id}`;
-    const old = await kv(['GET', key]);
-    if (old) {
-        await tg('deleteMessage', { chat_id: chatId, message_id: Number(old) });
-        await kv(['DEL', key]);
-    }
 
+    // 이미 안내가 떠 있으면 중복 발송하지 않음
+    const existing = await kv(['GET', key]);
+    if (existing) return null;
+
+    const template = kind === 'welcome' ? WELCOME_GATE_TEXT : GATE_TEXT;
     const r = await tg('sendMessage', {
         chat_id: chatId,
-        text: GATE_TEXT.replace('{mention}', mention(user)),
+        text: template.replace('{mention}', mention(user)),
         parse_mode: 'HTML',
         link_preview_options: { is_disabled: true },
         reply_markup: gateKeyboard(user.id),
@@ -296,9 +304,20 @@ async function handleModeration(msg, kind) {
 async function handleGroupMessage(msg) {
     const chat = msg.chat;
 
-    // 입·퇴장 알림 자동 삭제
+    // 입·퇴장 알림 자동 삭제 + 새로 들어온 미구독자 게이트
     if (msg.new_chat_members || msg.left_chat_member) {
         await tg('deleteMessage', { chat_id: chat.id, message_id: msg.message_id });
+        if (Array.isArray(msg.new_chat_members)) {
+            for (const u of msg.new_chat_members) {
+                if (!u || u.is_bot || String(u.id) === BOT_ID) continue;
+                if (ADMIN_IDS.has(String(u.id))) continue;
+                const sub = await channelMembership(u.id);
+                if (sub.state === 'absent') {
+                    await restrictText(chat.id, u.id);
+                    await sendGate(chat.id, u, 'welcome');
+                }
+            }
+        }
         return;
     }
 
@@ -346,7 +365,7 @@ async function handleJoinRequest(req) {
     const sub = await channelMembership(user.id);
     if (sub.state === 'absent') {
         await restrictText(chat.id, user.id);
-        await sendGate(chat.id, user);
+        await sendGate(chat.id, user, 'welcome');
     }
 }
 
