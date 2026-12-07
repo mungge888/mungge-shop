@@ -20,17 +20,18 @@ const CS_URL = 'https://t.me/albamon_ceo';
 const LINK_RE = /(https?:\/\/|www\.|t\.me\/|telegram\.me\/)/i;
 
 const WELCOME_TEXT =
-    '👋 <b>블랙머니 구인구직</b> 공식 봇입니다!\n\n' +
-    '전국 블랙업종 구인구직 정보를 가장 빠르게 받아보세요.\n\n' +
-    '▪️ 매일 올라오는 최신 구인 공고\n' +
-    '▪️ 지역·업종별 알바 정보\n' +
-    '▪️ 광고·도배 글 자동 정리\n\n' +
-    '아래 버튼을 눌러 바로 입장하세요 👇';
+    '👋 <b>[알바몬_블랙머니 | 구인구직]</b> 공식 안내봇입니다!\n\n' +
+    '▪️ 마약, 신협, 음란물 관련 게시글 금지\n' +
+    '▪️ 구인·구직 외 비제휴 업체 홍보 금지\n' +
+    '▪️ 규정 2회 위반시 영구 벤\n' +
+    '▪️ 이외 구인·구직은 4줄 한도로 사진, 영상, 링크 제외 편하게 가능합니다.\n\n' +
+    '💬 제휴 및 모든 문의 : <a href="https://t.me/albamon_ceo">@albamon_ceo</a>';
 
 const WELCOME_KEYBOARD = {
     inline_keyboard: [
-        [{ text: '📢 공지채널', url: CHANNEL_URL }],
-        [{ text: '💬 문의하기 (@albamon_ceo)', url: CS_URL }]
+        [{ text: '💬 제휴 문의', url: CS_URL }],
+        [{ text: '👥 소통방 입장', url: 'https://t.me/+5VvGR7T8ZrU2OTNl' }],
+        [{ text: '📢 공지채널', url: CHANNEL_URL }]
     ]
 };
 
@@ -451,13 +452,24 @@ async function handleCallback(cq) {
 // ── 1:1 환영 ─────────────────────────────────────────────────────────────
 async function handlePrivate(msg) {
     if (!msg.from || msg.from.is_bot) return;
-    await tg('sendMessage', {
+
+    let r = await tg('sendVideo', {
         chat_id: msg.chat.id,
-        text: WELCOME_TEXT,
+        video: GATE_VIDEO_FILE_ID,
+        caption: WELCOME_TEXT,
         parse_mode: 'HTML',
-        link_preview_options: { is_disabled: true },
         reply_markup: WELCOME_KEYBOARD
     });
+
+    if (!r || !r.ok) {
+        await tg('sendMessage', {
+            chat_id: msg.chat.id,
+            text: WELCOME_TEXT,
+            parse_mode: 'HTML',
+            link_preview_options: { is_disabled: true },
+            reply_markup: WELCOME_KEYBOARD
+        });
+    }
 }
 
 module.exports = async (req, res) => {
