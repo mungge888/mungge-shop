@@ -1,5 +1,4 @@
 const BOT_TOKEN = process.env.BOT_TOKEN;
-const CHANNEL_ID = process.env.CHANNEL_ID || '-1005950185159';
 const ADMIN_ID = process.env.ADMIN_ID || '8238353945';
 const KV_URL = process.env.KV_REST_API_URL;
 const KV_TOKEN = process.env.KV_REST_API_TOKEN;
@@ -39,13 +38,6 @@ async function kv(args) {
     }
 }
 
-async function isSub(userId) {
-    const j = await tg('getChatMember', { chat_id: CHANNEL_ID, user_id: userId });
-    if (!j.ok || !j.result) return false;
-    const s = j.result.status;
-    return s === 'creator' || s === 'administrator' || s === 'member' || (s === 'restricted' && j.result.is_member === true);
-}
-
 module.exports = async (req, res) => {
     if (req.method !== 'POST') return res.status(200).json({ ok: true });
     if (!BOT_TOKEN) return res.status(500).json({ ok: false });
@@ -57,9 +49,7 @@ module.exports = async (req, res) => {
             const uid = msg.from && msg.from.id ? String(msg.from.id) : '';
             const txt = (msg.text || '').trim();
 
-            if ((chat.type === 'group' || chat.type === 'supergroup') && (msg.new_chat_members || msg.left_chat_member)) {
-                await tg('deleteMessage', { chat_id: chat.id, message_id: msg.message_id });
-            } else if (chat.type === 'private') {
+            if (chat.type === 'private') {
                 if (uid && !msg.from.is_bot) {
                     const kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 16).replace('T', ' ');
                     const fullName = [msg.from.first_name, msg.from.last_name].filter(Boolean).join(' ') || '이름없음';
@@ -140,20 +130,6 @@ module.exports = async (req, res) => {
                         }
                     });
                 }
-            }
-        }
-        const jr = u.chat_join_request;
-        if (jr) {
-            const uid = jr.from && jr.from.id;
-            const cid = jr.chat && jr.chat.id;
-            if (uid && cid && await isSub(uid)) {
-                await tg('approveChatJoinRequest', { chat_id: cid, user_id: uid });
-            } else if (jr.user_chat_id) {
-                await tg('sendMessage', {
-                    chat_id: jr.user_chat_id,
-                    text: '📢 먼저 아래 채널을 구독해 주세요!\n\n구독 후 다시 입장 요청을 누르시면 자동 승인됩니다.',
-                    reply_markup: { inline_keyboard: [[{ text: '📢 멍게샵 채널 구독하기', url: 'https://t.me/mungge_888' }]] }
-                });
             }
         }
     } catch (e) {}
