@@ -49,7 +49,9 @@ module.exports = async (req, res) => {
             const uid = msg.from && msg.from.id ? String(msg.from.id) : '';
             const txt = (msg.text || '').trim();
 
-            if (chat.type === 'private') {
+            if ((chat.type === 'group' || chat.type === 'supergroup') && (msg.new_chat_members || msg.left_chat_member)) {
+                await tg('deleteMessage', { chat_id: chat.id, message_id: msg.message_id });
+            } else if (chat.type === 'private') {
                 if (uid && !msg.from.is_bot) {
                     const kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 16).replace('T', ' ');
                     const fullName = [msg.from.first_name, msg.from.last_name].filter(Boolean).join(' ') || '이름없음';
