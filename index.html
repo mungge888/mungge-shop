@@ -1370,20 +1370,33 @@ render();
   const mr = $('#metaRate');
   const setRateText = () => {
     const w = Math.round(SHOP_CONFIG.usdtRate).toLocaleString('ko-KR');
-    if (nr) nr.textContent = '1 USDT ≈ ₩' + w + ' (구글 환율 기준)';
-    if (mr) mr.textContent = '구글가 · 1 USDT ≈ ₩' + w;
+    if (nr) nr.textContent = '1 USDT ≈ ₩' + w + ' (실시간 환율 기준)';
+    if (mr) mr.textContent = '실시간 환율 · 1 USDT ≈ ₩' + w;
   };
   setRateText();
-  fetch('https://open.er-api.com/v6/latest/USD?t=' + Date.now(), { cache: 'no-store' })
+  const applyRate = (v) => {
+    if (typeof v === 'number' && v > 500 && v < 3000){
+      SHOP_CONFIG.usdtRate = v;
+      setRateText();
+      render();
+      return true;
+    }
+    return false;
+  };
+  fetch('https://mungge-shop.vercel.app/api/rate?t=' + Date.now(), { cache: 'no-store' })
     .then(r => r.ok ? r.json() : null)
     .then(d => {
-      if (d && d.rates && d.rates.KRW){
-        SHOP_CONFIG.usdtRate = d.rates.KRW;
-        setRateText();
-        render();
-      }
+      if (d && d.ok && applyRate(d.rate)) return;
+      return fetch('https://open.er-api.com/v6/latest/USD?t=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(e => { if (e && e.rates) applyRate(e.rates.KRW); });
     })
-    .catch(() => {});
+    .catch(() => {
+      fetch('https://open.er-api.com/v6/latest/USD?t=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(e => { if (e && e.rates) applyRate(e.rates.KRW); })
+        .catch(() => {});
+    });
 })();
 
 /* 채널 구독 게이트 */

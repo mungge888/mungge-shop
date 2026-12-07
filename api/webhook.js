@@ -3,7 +3,7 @@ const CHANNEL_ID = process.env.CHANNEL_ID || '-1005950185159';
 const ADMIN_ID = process.env.ADMIN_ID || '8238353945';
 const KV_URL = process.env.KV_REST_API_URL;
 const KV_TOKEN = process.env.KV_REST_API_TOKEN;
-const SHOP_URL = 'https://mungge888.github.io/mungge-shop/?v=25';
+const SHOP_URL = 'https://mungge888.github.io/mungge-shop/?v=26';
 
 const SHOP_BTN = {
     text: '멍게샵 쇼핑몰 바로가기',
