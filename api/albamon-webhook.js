@@ -201,7 +201,7 @@ async function unrestrictMember(chatId, userId) {
 // ── 구독 안내 (사용자당 하나 유지) ────────────────────────────────────────
 // kind: 'gate' = 이미 방에 있는 미구독자가 글을 썼을 때, 'welcome' = 입장 직후
 // 손 흔드는 마스코트 영상(@albamon_bot 업로드분) + 규정 안내 캡션
-const GATE_VIDEO_FILE_ID = 'BAACAgUAAxkDAAMfaxZ2P1ojkmkiIxrAzkNVkWmx9foAAk4iAAJxgblUMHTIqxzyx4M9BA';
+const GATE_VIDEO_FILE_ID = 'BAACAgUAAxkDAAMgaxZ2kl6Z3xNEbe9noKTqa5mHR4IAAlEiAAJxgblUQ2t57eIrcO49BA';
 
 async function sendGate(chatId, user, kind) {
     const key = `albamon_gate:${chatId}:${user.id}`;
