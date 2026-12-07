@@ -201,7 +201,23 @@ async function sendGate(chatId, user) {
     return r;
 }
 
-// ── 미디어·링크 판정 ──────────────────────────────────────────────────────
+// ── 미디어·링크·금지어 판정 ───────────────────────────────────────────────
+const BANNED_PATTERNS = [
+    /야동/, /섹스/, /성매매/, /조건만남/, /조건녀/, /조건남/,
+    /출장안마/, /출장마사지/, /출장샵/, /키스방/, /풀싸롱/,
+    /오피(?!스)/,            // '오피스'·'오피스텔' 같은 정상 단어 제외
+    /음란물/, /포르노/, /19금/, /\bav\b/i,
+    /마약/, /필로폰/, /대마초/, /엑스터시/,
+    /신변협박/, /살해협박/, /살인협박/
+];
+
+function isBannedText(msg) {
+    const raw = [msg.text, msg.caption].filter(Boolean).join('\n').toLowerCase();
+    if (!raw) return false;
+    const tight = raw.replace(/\s+/g, '');
+    return BANNED_PATTERNS.some(re => re.test(raw) || re.test(tight));
+}
+
 function hasLink(msg) {
     const text = msg.text || msg.caption || '';
     if (LINK_RE.test(text)) return true;
@@ -218,6 +234,63 @@ function isRestrictedContent(msg) {
     return false;
 }
 
+// ── 관리자 명령: /경고 · /벤 · /밴 (답장 기반) ─────────────────────────────
+async function isModeratorMsg(msg, chat) {
+    if (msg.sender_chat) {
+        // 익명 관리자(그룹 명의) 또는 관리자 채널 명의
+        return msg.sender_chat.id === chat.id || ADMIN_IDS.has(String(msg.sender_chat.id));
+    }
+    if (!msg.from) return false;
+    return isChatAdmin(chat.id, msg.from.id);
+}
+
+async function handleModeration(msg, kind) {
+    const chat = msg.chat;
+    const replied = msg.reply_to_message;
+
+    // 관리자가 친 명령 메시지는 흔적 없이 삭제
+    await tg('deleteMessage', { chat_id: chat.id, message_id: msg.message_id });
+    if (!replied) return;
+
+    const target = replied.from;
+    if (!target || target.is_bot || String(target.id) === BOT_ID) return;
+    if (ADMIN_IDS.has(String(target.id))) return;
+    if (await isChatAdmin(chat.id, target.id)) return;
+
+    // 신고된 글 삭제
+    await tg('deleteMessage', { chat_id: chat.id, message_id: replied.message_id });
+
+    if (kind === 'ban') {
+        await tg('banChatMember', { chat_id: chat.id, user_id: target.id });
+        await tg('sendMessage', {
+            chat_id: chat.id,
+            text: `🚫 ${mention(target)}님 규정 위반으로 영구 차단되었습니다.`,
+            parse_mode: 'HTML'
+        });
+        return;
+    }
+
+    // 경고 누적 (Upstash Redis)
+    const key = `albamon_warn:${chat.id}:${target.id}`;
+    const raw = await kv(['INCR', key]);
+    const count = raw === null ? 1 : Number(raw);
+
+    if (count >= 2) {
+        await tg('banChatMember', { chat_id: chat.id, user_id: target.id });
+        await tg('sendMessage', {
+            chat_id: chat.id,
+            text: `🚫 ${mention(target)}님 경고 2회 누적으로 영구 차단되었습니다.`,
+            parse_mode: 'HTML'
+        });
+    } else {
+        await tg('sendMessage', {
+            chat_id: chat.id,
+            text: `⚠️ ${mention(target)}님 규정 위반 경고 1회입니다. (2회 누적 시 영구 차단)`,
+            parse_mode: 'HTML'
+        });
+    }
+}
+
 // ── 그룹 메시지 처리 ──────────────────────────────────────────────────────
 async function handleGroupMessage(msg) {
     const chat = msg.chat;
@@ -228,11 +301,19 @@ async function handleGroupMessage(msg) {
         return;
     }
 
+    const from = msg.from;
+    if (from && String(from.id) === BOT_ID) return;
+
+    // 관리자 답장 명령: /경고 · /벤 · /밴
+    const cmd = (msg.text || '').trim().match(/^\/(경고|벤|밴)(?:@[A-Za-z0-9_]+)?(?:\s|$)/);
+    if (cmd && await isModeratorMsg(msg, chat)) {
+        await handleModeration(msg, cmd[1] === '경고' ? 'warn' : 'ban');
+        return;
+    }
+
     // 채널/익명 관리자 명의 게시물은 관리자 글
     if (msg.sender_chat) return;
-    const from = msg.from;
     if (!from) return;
-    if (String(from.id) === BOT_ID) return;
 
     const admin = await isChatAdmin(chat.id, from.id);
     if (admin) return;
@@ -249,7 +330,7 @@ async function handleGroupMessage(msg) {
         // 'unknown' = 채널 관리자 권한 없음 → 확인 불가, 통과
     }
 
-    if (!isRestrictedContent(msg)) return;
+    if (!isRestrictedContent(msg) && !isBannedText(msg)) return;
     await tg('deleteMessage', { chat_id: chat.id, message_id: msg.message_id });
 }
 
