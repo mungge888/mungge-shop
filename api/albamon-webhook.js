@@ -45,7 +45,8 @@ const WELCOME_GATE_TEXT =
     '👋 {mention}님, <b>[알바몬_블랙머니 | 구인구직]</b> 오신 걸 환영합니다!\n\n' +
     '▪️ 마약, 신협, 음란물 관련 게시글 금지\n' +
     '▪️ 구인·구직 외 비제휴 업체 홍보 금지\n' +
-    '▪️ 규정 2회 위반시 영구 벤\n\n' +
+    '▪️ 규정 2회 위반시 영구 벤\n' +
+    '▪️ 이외 구인·구직은 4줄 한도로 사진, 영상, 링크 제외 편하게 가능합니다.\n\n' +
     '💬 제휴 및 모든 문의 : <a href="https://t.me/albamon_ceo">@albamon_ceo</a>\n\n' +
     '📢 아래 공지채널(@albamon_com) 구독 후 <b>[구독 완료]</b>를 누르시면 이 안내가 사라지고 채팅이 열립니다!';
 
@@ -200,7 +201,7 @@ async function unrestrictMember(chatId, userId) {
 // ── 구독 안내 (사용자당 하나 유지) ────────────────────────────────────────
 // kind: 'gate' = 이미 방에 있는 미구독자가 글을 썼을 때, 'welcome' = 입장 직후
 // 손 흔드는 마스코트 영상(@albamon_bot 업로드분) + 규정 안내 캡션
-const GATE_VIDEO_FILE_ID = 'BAACAgUAAxkDAAMSaxZtnvk-JfbEb9-AwpbTJAuFArcAAhkiAAJxgblUeLPkOsXvefc9BA';
+const GATE_VIDEO_FILE_ID = 'BAACAgUAAxkDAAMfaxZ2P1ojkmkiIxrAzkNVkWmx9foAAk4iAAJxgblUMHTIqxzyx4M9BA';
 
 async function sendGate(chatId, user, kind) {
     const key = `albamon_gate:${chatId}:${user.id}`;
