@@ -191,6 +191,9 @@ async function unrestrictMember(chatId, userId) {
 
 // ── 구독 안내 (사용자당 하나 유지) ────────────────────────────────────────
 // kind: 'gate' = 이미 방에 있는 미구독자가 글을 썼을 때, 'welcome' = 입장 직후
+// 손 흔드는 마스코트 영상(@albamon_bot 업로드분) + 규정 안내 캡션
+const GATE_VIDEO_FILE_ID = 'BAACAgUAAxkDAAMSaxZtnvk-JfbEb9-AwpbTJAuFArcAAhkiAAJxgblUeLPkOsXvefc9BA';
+
 async function sendGate(chatId, user, kind) {
     const key = `albamon_gate:${chatId}:${user.id}`;
 
@@ -199,14 +202,29 @@ async function sendGate(chatId, user, kind) {
     if (existing) return null;
 
     const template = kind === 'welcome' ? WELCOME_GATE_TEXT : GATE_TEXT;
-    const r = await tg('sendMessage', {
+    const text = template.replace('{mention}', mention(user));
+    const keyboard = gateKeyboard(user.id);
+
+    let r = await tg('sendVideo', {
         chat_id: chatId,
-        text: template.replace('{mention}', mention(user)),
+        video: GATE_VIDEO_FILE_ID,
+        caption: text,
         parse_mode: 'HTML',
-        link_preview_options: { is_disabled: true },
-        reply_markup: gateKeyboard(user.id),
+        reply_markup: keyboard,
         disable_notification: true
     });
+
+    if (!r || !r.ok) {
+        r = await tg('sendMessage', {
+            chat_id: chatId,
+            text,
+            parse_mode: 'HTML',
+            link_preview_options: { is_disabled: true },
+            reply_markup: keyboard,
+            disable_notification: true
+        });
+    }
+
     if (r && r.ok && r.result) {
         await kv(['SET', key, r.result.message_id, 'EX', 86400]);
     }
