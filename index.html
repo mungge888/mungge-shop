@@ -865,7 +865,7 @@ buildPills();
 let BRANDS = [];
 function brandList(){
   const m = new Map();
-  PRODUCTS.filter(p => p.cat === 'watch' && p.line).forEach(p => m.set(p.line, (m.get(p.line) || 0) + 1));
+  PRODUCTS.filter(p => p.cat === 'watch' && p.line && inShip(p)).forEach(p => m.set(p.line, (m.get(p.line) || 0) + 1));
   return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko')).map(([b]) => b);
 }
 
@@ -985,6 +985,11 @@ function render(){
   if (inqB) inqB.hidden = isNotice;
   metaEl.hidden = isNotice;
   emptyEl.hidden = isNotice || !productsLoaded || list.length > 0 || readyCats.length > 0;
+  if (!emptyEl.hidden){
+    emptyEl.innerHTML = (q || curShip !== 'all')
+      ? '<div style="font-size:30px;margin-bottom:6px">🔍</div><b>조건에 맞는 상품이 없습니다</b><p>다른 카테고리나 배송 구분을 선택하거나<br>@mungge888로 문의해 주세요.</p>'
+      : '<div style="font-size:30px;margin-bottom:6px">🛍️</div><b>상품 준비 중입니다</b><p>신상 업데이트 중입니다.<br>찾으시는 상품이 있으시면 @mungge888로 바로 문의해 주세요.</p>';
+  }
   searchWrap.style.display = isNotice ? 'none' : '';
 
   if (!isNotice){
