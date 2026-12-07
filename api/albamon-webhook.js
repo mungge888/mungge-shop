@@ -387,7 +387,7 @@ async function handleGroupMessage(msg) {
 // ── 가입 요청: 자동 승인 + 미구독자 게이트 ────────────────────────────────
 async function handleJoinRequest(req) {
     const chat = req.chat;
-    const user = req.user;
+    const user = req.from || req.user;
     if (!chat || !user || String(user.id) === BOT_ID) return;
 
     await tg('approveChatJoinRequest', { chat_id: chat.id, user_id: user.id });
