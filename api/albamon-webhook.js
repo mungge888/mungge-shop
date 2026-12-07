@@ -1,5 +1,7 @@
 // @albamon_bot — 24/7 webhook (Vercel /api/albamon-webhook)
-//  · 그룹(-1005901324551): 입·퇴장 알림 삭제, @albamon_com 구독 게이트, 비관리자 스티커/GIF/미디어/전달/링크 삭제
+//  · 그룹(-1005901324551): 입·퇴장 알림 삭제, @albamon_com 구독 게이트,
+//    비관리자 스티커·GIF·전달·링크·금지어 삭제 (사진·영상·일반 텍스트는 허용)
+//  · 관리자 답장 명령: /경고(2회 누적 시 자동 차단) · /벤 · /밴
 //  · 가입 요청(chat_join_request): 자동 승인 + 미구독자는 제한 + 구독 안내
 //  · 1:1: 블랙머니 구인구직 환영 메시지 + 공지채널 / 문의하기 버튼
 
@@ -159,16 +161,16 @@ async function restrictText(chatId, userId) {
     });
 }
 
-async function unrestrictTextOnly(chatId, userId) {
+async function unrestrictMember(chatId, userId) {
     return tg('restrictChatMember', {
         chat_id: chatId,
         user_id: userId,
         permissions: {
             can_send_messages: true,
+            can_send_photos: true,
+            can_send_videos: true,
             can_send_audios: false,
             can_send_documents: false,
-            can_send_photos: false,
-            can_send_videos: false,
             can_send_video_notes: false,
             can_send_voice_notes: false,
             can_send_polls: false,
@@ -227,7 +229,6 @@ function hasLink(msg) {
 
 function isRestrictedContent(msg) {
     if (msg.sticker || msg.animation) return true;
-    if (msg.photo || msg.video || msg.document || msg.video_note || msg.voice || msg.audio) return true;
     if (msg.forward_origin || msg.forward_from || msg.forward_from_chat ||
         msg.forward_from_message_id || msg.forward_sender_name || msg.forward_date) return true;
     if (hasLink(msg)) return true;
@@ -375,7 +376,7 @@ async function handleCallback(cq) {
     const sub = await channelMembership(targetId);
 
     if (sub.state === 'member') {
-        await unrestrictTextOnly(chatId, Number(targetId));
+        await unrestrictMember(chatId, Number(targetId));
         await tg('deleteMessage', { chat_id: chatId, message_id: msg.message_id });
         await kv(['DEL', `albamon_gate:${chatId}:${targetId}`]);
         return tg('answerCallbackQuery', {
