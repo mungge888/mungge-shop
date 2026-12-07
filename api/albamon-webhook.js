@@ -1,0 +1,369 @@
+// @albamon_bot — 24/7 webhook (Vercel /api/albamon-webhook)
+//  · 그룹(-1005901324551): 입·퇴장 알림 삭제, @albamon_com 구독 게이트, 비관리자 스티커/GIF/미디어/전달/링크 삭제
+//  · 가입 요청(chat_join_request): 자동 승인 + 미구독자는 제한 + 구독 안내
+//  · 1:1: 블랙머니 구인구직 환영 메시지 + 공지채널 / 문의하기 버튼
+
+const BOT_TOKEN = process.env.ALBAMON_BOT_TOKEN;
+const WEBHOOK_SECRET = process.env.ALBAMON_WEBHOOK_SECRET || '';
+const BOT_ID = (BOT_TOKEN || '').split(':')[0];
+
+const KV_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+
+const ADMIN_IDS = new Set(['8238353945', '8827889695']);
+const CHANNEL = '@albamon_com';                       // -1005875482711
+const CHANNEL_URL = 'https://t.me/albamon_com';
+const CS_URL = 'https://t.me/albamon_cs';
+
+const LINK_RE = /(https?:\/\/|www\.|t\.me\/|telegram\.me\/)/i;
+
+const WELCOME_TEXT =
+    '👋 <b>블랙머니 구인구직</b> 공식 봇입니다!\n\n' +
+    '전국 블랙업종 구인구직 정보를 가장 빠르게 받아보세요.\n\n' +
+    '▪️ 매일 올라오는 최신 구인 공고\n' +
+    '▪️ 지역·업종별 알바 정보\n' +
+    '▪️ 광고·도배 글 자동 정리\n\n' +
+    '아래 버튼을 눌러 바로 입장하세요 👇';
+
+const WELCOME_KEYBOARD = {
+    inline_keyboard: [
+        [{ text: '📢 공지채널', url: CHANNEL_URL }],
+        [{ text: '💬 문의하기 (@albamon_cs)', url: CS_URL }]
+    ]
+};
+
+const GATE_TEXT =
+    '📢 <b>채팅 전에 공지채널 구독이 필요합니다</b>\n\n' +
+    '{mention} 님, 아래 <b>[📢 공지채널 구독하기]</b> 를 눌러 구독한 뒤\n' +
+    '<b>[✅ 구독 완료 (채팅 풀기)]</b> 버튼을 눌러 주세요.\n\n' +
+    '<i>확인이 끝나면 이 안내는 자동으로 삭제됩니다.</i>';
+
+function gateKeyboard(userId) {
+    return {
+        inline_keyboard: [
+            [{ text: '📢 공지채널 구독하기', url: CHANNEL_URL }],
+            [{ text: '✅ 구독 완료 (채팅 풀기)', callback_data: `albamon_verify:${userId}` }]
+        ]
+    };
+}
+
+function esc(s) {
+    return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function mention(user) {
+    const name = [user.first_name, user.last_name].filter(Boolean).join(' ') || '회원';
+    return `<a href="tg://user?id=${user.id}">${esc(name)}</a>`;
+}
+
+async function tg(method, body) {
+    try {
+        const r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        return await r.json();
+    } catch (e) {
+        return { ok: false, description: String(e) };
+    }
+}
+
+async function kv(args) {
+    if (!KV_URL || !KV_TOKEN) return null;
+    try {
+        const r = await fetch(KV_URL, {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${KV_TOKEN}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(args)
+        });
+        const j = await r.json();
+        return j && j.result !== undefined ? j.result : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+// ── 그룹 관리자 판별 (웜 인스턴스 캐시 10분) ──────────────────────────────
+const adminCache = new Map();
+const ADMIN_CACHE_MS = 10 * 60 * 1000;
+
+async function isChatAdmin(chatId, userId) {
+    const id = String(userId);
+    if (ADMIN_IDS.has(id)) return true;
+    const key = `${chatId}:${id}`;
+    const hit = adminCache.get(key);
+    if (hit && Date.now() - hit.at < ADMIN_CACHE_MS) return hit.admin;
+
+    const r = await tg('getChatMember', { chat_id: chatId, user_id: userId });
+    let admin = false;
+    if (r && r.ok && r.result) {
+        admin = r.result.status === 'administrator' || r.result.status === 'creator';
+    }
+    if (adminCache.size > 500) adminCache.clear();
+    adminCache.set(key, { admin, at: Date.now() });
+    return admin;
+}
+
+// ── @albamon_com 구독 여부 ────────────────────────────────────────────────
+// state: 'member' | 'absent' | 'unknown'(확인 불가 → 통과)
+const memberCache = new Map();
+const MEMBER_CACHE_MS = 5 * 60 * 1000;
+
+async function channelMembership(userId) {
+    const key = String(userId);
+    const hit = memberCache.get(key);
+    if (hit && Date.now() - hit.at < MEMBER_CACHE_MS) return { state: 'member' };
+
+    const r = await tg('getChatMember', { chat_id: CHANNEL, user_id: userId });
+
+    if (!r || !r.ok) {
+        const d = String((r && r.description) || '').toLowerCase();
+        if (d.includes('user not found') || d.includes('participant_id_invalid')) {
+            return { state: 'absent' };            // 채널에 들어온 적 없음 = 미구독
+        }
+        // 봇이 채널 관리자가 아니면 확인 자체가 불가 → 통과(fail open)
+        if (d.includes('member list is inaccessible') ||
+            d.includes('not enough rights') ||
+            d.includes('chat_admin_required')) {
+            return { state: 'unknown', reason: r.description };
+        }
+        return { state: 'unknown', reason: (r && r.description) || 'unknown error' };
+    }
+
+    const res = r.result || {};
+    const st = res.status;
+    if (st === 'restricted') {
+        return res.is_member ? { state: 'member' } : { state: 'absent' };
+    }
+    if (st === 'member' || st === 'administrator' || st === 'creator') {
+        if (memberCache.size > 2000) memberCache.clear();
+        memberCache.set(key, { at: Date.now() });
+        return { state: 'member' };
+    }
+    return { state: 'absent' };   // left / kicked
+}
+
+// ── 제한 / 해제 ───────────────────────────────────────────────────────────
+async function restrictText(chatId, userId) {
+    return tg('restrictChatMember', {
+        chat_id: chatId,
+        user_id: userId,
+        permissions: { can_send_messages: false }
+    });
+}
+
+async function unrestrictTextOnly(chatId, userId) {
+    return tg('restrictChatMember', {
+        chat_id: chatId,
+        user_id: userId,
+        permissions: {
+            can_send_messages: true,
+            can_send_audios: false,
+            can_send_documents: false,
+            can_send_photos: false,
+            can_send_videos: false,
+            can_send_video_notes: false,
+            can_send_voice_notes: false,
+            can_send_polls: false,
+            can_send_other_messages: false,
+            can_add_web_page_previews: false
+        }
+    });
+}
+
+// ── 구독 안내 (사용자당 하나만, 새로 보낼 때 이전 안내 삭제) ────────────────
+async function sendGate(chatId, user) {
+    const key = `albamon_gate:${chatId}:${user.id}`;
+    const old = await kv(['GET', key]);
+    if (old) {
+        await tg('deleteMessage', { chat_id: chatId, message_id: Number(old) });
+        await kv(['DEL', key]);
+    }
+
+    const r = await tg('sendMessage', {
+        chat_id: chatId,
+        text: GATE_TEXT.replace('{mention}', mention(user)),
+        parse_mode: 'HTML',
+        link_preview_options: { is_disabled: true },
+        reply_markup: gateKeyboard(user.id),
+        disable_notification: true
+    });
+    if (r && r.ok && r.result) {
+        await kv(['SET', key, r.result.message_id, 'EX', 86400]);
+    }
+    return r;
+}
+
+// ── 미디어·링크 판정 ──────────────────────────────────────────────────────
+function hasLink(msg) {
+    const text = msg.text || msg.caption || '';
+    if (LINK_RE.test(text)) return true;
+    const ents = [].concat(msg.entities || [], msg.caption_entities || []);
+    return ents.some(e => e.type === 'url' || e.type === 'text_link');
+}
+
+function isRestrictedContent(msg) {
+    if (msg.sticker || msg.animation) return true;
+    if (msg.photo || msg.video || msg.document || msg.video_note || msg.voice || msg.audio) return true;
+    if (msg.forward_origin || msg.forward_from || msg.forward_from_chat ||
+        msg.forward_from_message_id || msg.forward_sender_name || msg.forward_date) return true;
+    if (hasLink(msg)) return true;
+    return false;
+}
+
+// ── 그룹 메시지 처리 ──────────────────────────────────────────────────────
+async function handleGroupMessage(msg) {
+    const chat = msg.chat;
+
+    // 입·퇴장 알림 자동 삭제
+    if (msg.new_chat_members || msg.left_chat_member) {
+        await tg('deleteMessage', { chat_id: chat.id, message_id: msg.message_id });
+        return;
+    }
+
+    // 채널/익명 관리자 명의 게시물은 관리자 글
+    if (msg.sender_chat) return;
+    const from = msg.from;
+    if (!from) return;
+    if (String(from.id) === BOT_ID) return;
+
+    const admin = await isChatAdmin(chat.id, from.id);
+    if (admin) return;
+
+    // 봇은 채널 구독 대상이 아니므로 게이트 제외 (미디어 정리만)
+    if (!from.is_bot) {
+        const sub = await channelMembership(from.id);
+        if (sub.state === 'absent') {
+            await tg('deleteMessage', { chat_id: chat.id, message_id: msg.message_id });
+            await restrictText(chat.id, from.id);
+            await sendGate(chat.id, from);
+            return;
+        }
+        // 'unknown' = 채널 관리자 권한 없음 → 확인 불가, 통과
+    }
+
+    if (!isRestrictedContent(msg)) return;
+    await tg('deleteMessage', { chat_id: chat.id, message_id: msg.message_id });
+}
+
+// ── 가입 요청: 자동 승인 + 미구독자 게이트 ────────────────────────────────
+async function handleJoinRequest(req) {
+    const chat = req.chat;
+    const user = req.user;
+    if (!chat || !user || String(user.id) === BOT_ID) return;
+
+    await tg('approveChatJoinRequest', { chat_id: chat.id, user_id: user.id });
+
+    const sub = await channelMembership(user.id);
+    if (sub.state === 'absent') {
+        await restrictText(chat.id, user.id);
+        await sendGate(chat.id, user);
+    }
+}
+
+// ── [✅ 구독 완료] 버튼 ───────────────────────────────────────────────────
+async function handleCallback(cq) {
+    const data = cq.data || '';
+    const m = data.match(/^albamon_verify:(\d+)$/);
+    const msg = cq.message;
+    const chatId = msg && msg.chat ? msg.chat.id : null;
+
+    if (!m || !chatId || !cq.from) {
+        return tg('answerCallbackQuery', { callback_query_id: cq.id, text: '알 수 없는 요청입니다.' });
+    }
+
+    const targetId = m[1];
+    const clickerId = String(cq.from.id);
+    const adminClicker = ADMIN_IDS.has(clickerId) || await isChatAdmin(chatId, clickerId);
+
+    if (clickerId !== targetId && !adminClicker) {
+        return tg('answerCallbackQuery', {
+            callback_query_id: cq.id,
+            text: '본인 확인 버튼만 누를 수 있습니다.',
+            show_alert: true
+        });
+    }
+
+    const sub = await channelMembership(targetId);
+
+    if (sub.state === 'member') {
+        await unrestrictTextOnly(chatId, Number(targetId));
+        await tg('deleteMessage', { chat_id: chatId, message_id: msg.message_id });
+        await kv(['DEL', `albamon_gate:${chatId}:${targetId}`]);
+        return tg('answerCallbackQuery', {
+            callback_query_id: cq.id,
+            text: '✅ 구독 확인 완료! 이제 채팅하실 수 있습니다.'
+        });
+    }
+
+    if (sub.state === 'unknown') {
+        return tg('answerCallbackQuery', {
+            callback_query_id: cq.id,
+            text: '채널 구독 확인이 지금 불가능합니다. 잠시 후 다시 눌러 주세요.',
+            show_alert: true
+        });
+    }
+
+    return tg('answerCallbackQuery', {
+        callback_query_id: cq.id,
+        text: '아직 @albamon_com 채널을 구독하지 않으셨습니다. 먼저 구독 후 다시 눌러주세요!',
+        show_alert: true
+    });
+}
+
+// ── 1:1 환영 ─────────────────────────────────────────────────────────────
+async function handlePrivate(msg) {
+    if (!msg.from || msg.from.is_bot) return;
+    await tg('sendMessage', {
+        chat_id: msg.chat.id,
+        text: WELCOME_TEXT,
+        parse_mode: 'HTML',
+        link_preview_options: { is_disabled: true },
+        reply_markup: WELCOME_KEYBOARD
+    });
+}
+
+module.exports = async (req, res) => {
+    if (req.method !== 'POST') {
+        return res.status(200).json({ ok: true, bot: '@albamon_bot', webhook: true });
+    }
+    if (!BOT_TOKEN) {
+        return res.status(500).json({ ok: false, error: 'ALBAMON_BOT_TOKEN is not set' });
+    }
+    if (WEBHOOK_SECRET) {
+        const got = req.headers['x-telegram-bot-api-secret-token'];
+        if (got !== WEBHOOK_SECRET) return res.status(401).json({ ok: false });
+    }
+
+    let update = {};
+    try {
+        update = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    } catch (e) {
+        return res.status(200).json({ ok: true });
+    }
+
+    try {
+        if (update.callback_query) {
+            await handleCallback(update.callback_query);
+        } else if (update.chat_join_request) {
+            await handleJoinRequest(update.chat_join_request);
+        } else if (update.message && update.message.chat) {
+            const type = update.message.chat.type;
+            if (type === 'group' || type === 'supergroup') {
+                await handleGroupMessage(update.message);
+            } else if (type === 'private') {
+                await handlePrivate(update.message);
+            }
+        }
+    } catch (e) {
+        // 텔레그램 재전송을 막기 위해 항상 200
+    }
+    return res.status(200).json({ ok: true });
+};
