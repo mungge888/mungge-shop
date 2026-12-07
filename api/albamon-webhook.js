@@ -77,8 +77,16 @@ async function tg(method, body) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body)
         });
-        return await r.json();
+        const j = await r.json();
+        if (j && j.ok === false) {
+            const d = String(j.description || '');
+            if (!d.includes('message to delete not found') && !d.includes('message is not modified')) {
+                console.warn(`[albamon] ${method} failed: ${d}`);
+            }
+        }
+        return j;
     } catch (e) {
+        console.warn(`[albamon] ${method} error: ${e}`);
         return { ok: false, description: String(e) };
     }
 }
