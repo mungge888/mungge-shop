@@ -3,9 +3,13 @@
  *
  * 처리하는 업데이트
  *   - message        /start, /price, /balance, /calc, /usdt, 지갑 주소·금액 입력
- *   - callback_query 인라인 버튼 (시세·잔액·계산기·지갑 관리)
+ *                    (/통계·/stats 는 사장님 ID 8238353945 에게만 응답 — 다른 회원은 무응답)
+ *   - callback_query 인라인 버튼 (시세·잔액·계산기·지갑 관리·통계 새로고침)
  *   - inline_query   다른 사람과의 대화에서 @Mungge_bot 만 치거나 금액을 붙여 칠 때
  *                    (시세·계산 결과만 — 개인 지갑 정보는 넣지 않습니다)
+ *
+ * 이용 통계는 api/_usdt.js 의 recordUse / recordInlineUse 가 Redis(usdt:uv:*, usdt:iq:*)에
+ * 사람 수와 횟수만 쌓고, /통계 화면은 전체 등록 지갑 수만 보여 줍니다(주소·잔액 미노출).
  *
  * 보안: setWebhook 의 secret_token 과 같은 값이 헤더에 있어야 처리합니다.
  * 상태 확인: GET + ?secret=<USDT_POLL_SECRET> (회원·지갑 수), &probe=1 (Redis 점검)

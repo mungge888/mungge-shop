@@ -37,6 +37,13 @@ const MAX_TX_PER_CYCLE = 10;
 const QUOTE_CACHE_SEC = 20;
 const ADD_TIMEOUT_SEC = 600;
 const CALC_TIMEOUT_SEC = 600;
+const RECENT_KEEP = 60;
+const RECENT_SHOW = 10;
+
+/* 사장님(관리자) 전용 이용 통계 — 이 텔레그램 ID 에게만 /통계 를 보여 줍니다.
+ * 다른 회원이 /통계 를 보내면 아무 답도 하지 않고 조용히 넘깁니다. */
+const ADMIN_ID = Number(String(process.env.USDT_ADMIN_ID || '8238353945').trim());
+
 const HTTP_TIMEOUT = 12000;
 const TRONSCAN_TX_URL = 'https://tronscan.org/#/transaction/%s';
 const WEBHOOK_URL = 'https://mungge-shop.vercel.app/api/usdt-webhook';
@@ -470,7 +477,13 @@ const K = {
   watch: (cid, addr) => `usdt:watch:${cid}:${String(addr).toLowerCase()}`,
   ui: (cid) => `usdt:ui:${cid}`,
   pending: (cid) => `usdt:pending:${cid}`,
-  calc: (cid) => `usdt:calc:${cid}`
+  calc: (cid) => `usdt:calc:${cid}`,
+  /* 이용 통계 — 사람 수만 세는 키들. 지갑 주소·잔액은 담지 않습니다. */
+  uvAll: 'usdt:uv:all',
+  uvDay: (date) => `usdt:uv:day:${date}`,
+  iqDay: (date) => `usdt:iq:day:${date}`,
+  iqTotal: 'usdt:iq:total',
+  recent: 'usdt:recent'
 };
 
 async function getUsers() {
@@ -1277,6 +1290,15 @@ async function handleMessage(msg) {
     return { handled: true, action: 'wallet' };
   }
 
+  if (cmd === '/통계' || cmd === '/stats') {
+    /* 사장님 전용. 일반 회원에게는 아무 답도 하지 않습니다. */
+    if (!isAdmin(msg.from && msg.from.id)) return { handled: true, action: 'stats-denied' };
+    await pendingAddClear(cid);
+    await calcModeClear(cid);
+    await showStats(cid);
+    return { handled: true, action: 'stats' };
+  }
+
   if (cmd === '/help' || cmd === '/도움') {
     await showUi(
       cid,
@@ -1290,7 +1312,8 @@ async function handleMessage(msg) {
         '· 다른 사람과의 채팅에서 봇 이름만 치면(<code>@Mungge_bot</code>) 시세 카드가 뜹니다\n' +
         '/wallet — 지갑 관리 열기\n' +
         '/add — 지갑 추가 · /cancel — 입력 취소\n' +
-        '/id — 이 채팅방 ID · /stop — 알림 끄기',
+        '/id — 이 채팅방 ID · /stop — 알림 끄기' +
+        (isAdmin(msg.from && msg.from.id) ? '\n/통계 — 사장님 전용 이용 통계' : ''),
       mainInlineKeyboard((await getWallets(cid)).length)
     );
     return { handled: true, action: 'help' };
@@ -1377,6 +1400,13 @@ async function handleCallback(cb) {
   } else if (data === 'a:price') {
     await answerCallback(cbId);
     await showPrice(cid);
+  } else if (data === 's:stats') {
+    if (!isAdmin(cb.from && cb.from.id)) {
+      await answerCallback(cbId);
+      return { handled: true, action: 'stats-denied' };
+    }
+    await answerCallback(cbId);
+    await showStats(cid, messageId);
   } else if (data === 'w:add') {
     const wallets = await getWallets(cid);
     if (wallets.length >= MAX_WALLETS) {
@@ -1543,9 +1573,27 @@ async function handleInlineQuery(iq) {
  * ===================================================================== */
 async function handleUpdate(update) {
   if (!update || typeof update !== 'object') return { handled: false };
-  if (update.inline_query) return handleInlineQuery(update.inline_query);
-  if (update.callback_query) return handleCallback(update.callback_query);
-  if (update.message) return handleMessage(update.message);
+  if (update.inline_query) {
+    try {
+      await recordInlineUse();
+    } catch (e) {}
+    return handleInlineQuery(update.inline_query);
+  }
+  if (update.callback_query) {
+    const cb = update.callback_query;
+    try {
+      const cid = (cb.message && cb.message.chat && cb.message.chat.id) || (cb.from && cb.from.id);
+      await recordUse(cb.from, cid);
+    } catch (e) {}
+    return handleCallback(cb);
+  }
+  if (update.message) {
+    const msg = update.message;
+    try {
+      await recordUse(msg.from, msg.chat && msg.chat.id);
+    } catch (e) {}
+    return handleMessage(msg);
+  }
   return { handled: false };
 }
 
@@ -1667,6 +1715,152 @@ function kvLastError() {
   return lastKvError;
 }
 
+/* =====================================================================
+ * 사장님 전용 이용 통계
+ *   - 봇 메시지/버튼 이용 때마다 chat_id·username·first_name·KST 시각 기록
+ *   - 인라인 쿼리는 chat 없이 from 만 오므로 횟수만 셉니다
+ *   - 지갑은 "전체 등록 지갑 수"만 노출하고 주소·잔액은 절대 담지 않습니다
+ * ===================================================================== */
+function isAdmin(id) {
+  return Number(id) === ADMIN_ID && Number.isFinite(ADMIN_ID);
+}
+
+function kstDay(offsetDays) {
+  const d = kstDate(Date.now() + (Number(offsetDays) || 0) * 86400000);
+  return d.toISOString().slice(0, 10);
+}
+
+function personName(from) {
+  return String((from && from.first_name) || '').trim().slice(0, 40);
+}
+
+/* 봇 이용 1건 기록 (같은 사람이 여러 번 써도 사람 수는 Set 이 알아서 셉니다) */
+async function recordUse(from, chatId) {
+  if (!from || from.is_bot || from.id === undefined || from.id === null) return false;
+  const uid = String(from.id);
+  const cid = chatId === undefined || chatId === null ? uid : String(chatId);
+  const info = JSON.stringify({
+    id: uid,
+    chat: cid,
+    username: from.username ? '@' + String(from.username).slice(0, 32) : '',
+    name: personName(from),
+    at: kstStr()
+  });
+  await Promise.all([
+    kv(['SADD', K.uvAll, uid]),
+    kv(['SADD', K.uvDay(kstDay(0)), uid]),
+    kv(['LPUSH', K.recent, info]),
+    kv(['LTRIM', K.recent, '0', String(RECENT_KEEP - 1)])
+  ]);
+  return true;
+}
+
+/* 인라인 쿼리 1건 기록 */
+async function recordInlineUse() {
+  await Promise.all([
+    kv(['INCR', K.iqDay(kstDay(0))]),
+    kv(['INCR', K.iqTotal])
+  ]);
+  return true;
+}
+
+function countNum(v) {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+function parseRecent(raw) {
+  const out = [];
+  if (!Array.isArray(raw)) return out;
+  for (const line of raw) {
+    if (typeof line !== 'string') continue;
+    try {
+      const o = JSON.parse(line);
+      if (o && o.id !== undefined && o.id !== null) out.push(o);
+    } catch (e) {}
+  }
+  return out;
+}
+
+/* 최근 목록은 LPUSH 라 앞쪽이 가장 최근 — 같은 사람은 첫 줄(최근 시각)만 남깁니다. */
+function recentUnique(list, limit) {
+  const seen = new Set();
+  const out = [];
+  for (const it of list) {
+    const id = String(it.id);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push(it);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+async function countWallets(cids) {
+  if (!cids.length) return 0;
+  const counts = await Promise.all(
+    cids.map(async (cid) => {
+      try {
+        return (await getWallets(cid)).length;
+      } catch (e) {
+        return 0;
+      }
+    })
+  );
+  let total = 0;
+  for (const n of counts) total += Number(n) || 0;
+  return total;
+}
+
+function statsKeyboard() {
+  return { inline_keyboard: [[btn('🔄 새로고침', 's:stats'), btn('🏠 메인으로', 'm:home')]] };
+}
+
+async function buildStatsScreen() {
+  const today = kstDay(0);
+  const [todayUv, uvAll, iqToday, iqTotal, recentRaw, members] = await Promise.all([
+    kv(['SCARD', K.uvDay(today)]),
+    kv(['SMEMBERS', K.uvAll]),
+    kv(['GET', K.iqDay(today)]),
+    kv(['GET', K.iqTotal]),
+    kv(['LRANGE', K.recent, '0', '99']),
+    getUsers()
+  ]);
+
+  /* 누적 이용자 = 이 통계로 기록된 사람 ∪ 기존 usdt:users 회원 */
+  const everybody = new Set((Array.isArray(members) ? members : []).map(String));
+  for (const u of Array.isArray(uvAll) ? uvAll : []) everybody.add(String(u));
+  const wallets = await countWallets(Array.from(everybody));
+  const recent = recentUnique(parseRecent(recentRaw), RECENT_SHOW);
+
+  const lines = ['📊 <b>@Mungge_bot 이용 통계</b>', '━━━━━━━━━━━━━━'];
+  lines.push(`👥 오늘 이용자: <b>${fmtKrw(countNum(todayUv))}명</b>`);
+  lines.push(`👥 누적 이용자: <b>${fmtKrw(everybody.size)}명</b>`);
+  lines.push(`🔎 오늘 인라인 쿼리: <b>${fmtKrw(countNum(iqToday))}회</b>`);
+  lines.push(`🔎 누적 인라인 쿼리: <b>${fmtKrw(countNum(iqTotal))}회</b>`);
+  lines.push(`👛 전체 등록 지갑: <b>${fmtKrw(wallets)}개</b>`);
+  lines.push('');
+  lines.push('🕐 <b>최근 이용자</b> (KST · 최근 10명)');
+  if (!recent.length) {
+    lines.push('· 아직 기록이 없습니다.');
+  } else {
+    recent.forEach((it, i) => {
+      const who = it.username ? String(it.username) : String(it.id);
+      const nm = it.name ? ` (${esc(it.name)})` : '';
+      const at = String(it.at || '').slice(5, 16);
+      lines.push(`${i + 1}. ${esc(who)}${nm} · ${at}`);
+    });
+  }
+  lines.push('');
+  lines.push('🔒 지갑 주소·잔액은 표시하지 않습니다.');
+  lines.push('🕒 ' + kstStr());
+  return lines.join('\n');
+}
+
+async function showStats(cid, messageId) {
+  return showUi(cid, await buildStatsScreen(), statsKeyboard(), messageId);
+}
+
 /* 운영 현황 (회원 수·등록 지갑 수). 개인정보는 담지 않습니다. */
 async function stats() {
   const users = await getUsers();
@@ -1758,6 +1952,11 @@ module.exports = {
   WEBHOOK_SECRET,
   POLL_SECRET,
   BOT_TOKEN,
+  ADMIN_ID,
+  isAdmin,
+  buildStatsScreen,
+  recordUse,
+  recordInlineUse,
   kvReady,
   /* 테스트용 내부 함수 */
   __test: {
@@ -1793,6 +1992,16 @@ module.exports = {
     watchEntry,
     setInitialized,
     resetSeen,
+    handleMessage,
+    handleUpdate,
+    handleCallback,
+    recordUse,
+    recordInlineUse,
+    buildStatsScreen,
+    statsKeyboard,
+    recentUnique,
+    parseRecent,
+    kstDay,
     K
   }
 };
