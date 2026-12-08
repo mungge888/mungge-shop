@@ -8,8 +8,18 @@
  *                    (시세·계산 결과만 — 개인 지갑 정보는 넣지 않습니다)
  *
  * 보안: setWebhook 의 secret_token 과 같은 값이 헤더에 있어야 처리합니다.
+ * 상태 확인: GET + ?secret=<USDT_POLL_SECRET> (회원·지갑 수), &probe=1 (Redis 점검)
  */
-const { handleUpdate, WEBHOOK_SECRET, POLL_SECRET, BOT_TOKEN, kvReady, secretOk, stats } = require('./_usdt');
+const {
+  handleUpdate,
+  WEBHOOK_SECRET,
+  POLL_SECRET,
+  BOT_TOKEN,
+  kvReady,
+  secretOk,
+  stats,
+  kvProbe
+} = require('./_usdt');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -21,13 +31,13 @@ module.exports = async (req, res) => {
       db: kvReady(),
       secret: Boolean(WEBHOOK_SECRET)
     };
-    /* ?secret=<USDT_POLL_SECRET> 을 붙이면 저장 현황(회원 수·지갑 수)까지 보여 줍니다. */
     const provided = (req.query && (req.query.secret || req.query.s)) || req.headers['x-poll-secret'] || '';
     if (secretOk(provided, POLL_SECRET)) {
       try {
         Object.assign(base, await stats());
+        if (req.query && req.query.probe) base.kv = await kvProbe();
       } catch (e) {
-        base.stats_error = String((e && e.message) || e).slice(0, 120);
+        base.stats_error = String((e && e.message) || e).slice(0, 160);
       }
     }
     return res.status(200).json(base);

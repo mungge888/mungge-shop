@@ -59,17 +59,31 @@ function kvReady() {
   return Boolean(KV_URL && KV_TOKEN);
 }
 
+let lastKvError = '';
+
 async function kv(args) {
-  if (!kvReady()) return null;
+  if (!kvReady()) {
+    lastKvError = 'KV env missing';
+    return null;
+  }
   try {
     const r = await fetch(KV_URL, {
       method: 'POST',
       headers: { Authorization: `Bearer ${KV_TOKEN}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(args)
     });
-    const j = await r.json();
+    const text = await r.text();
+    let j = null;
+    try {
+      j = JSON.parse(text);
+    } catch (e) {
+      lastKvError = `HTTP ${r.status} non-json: ${text.slice(0, 120)}`;
+      return null;
+    }
+    if (j && j.error) lastKvError = `HTTP ${r.status} ${String(j.error).slice(0, 120)}`;
     return j && j.result !== undefined ? j.result : null;
   } catch (e) {
+    lastKvError = String((e && e.message) || e).slice(0, 160);
     return null;
   }
 }
@@ -82,11 +96,24 @@ async function kvPipe(cmds) {
       headers: { Authorization: `Bearer ${KV_TOKEN}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(cmds)
     });
-    const j = await r.json();
-    if (Array.isArray(j)) return j.map((x) => (x && x.result !== undefined ? x.result : null));
+    const text = await r.text();
+    let j = null;
+    try {
+      j = JSON.parse(text);
+    } catch (e) {
+      lastKvError = `pipe HTTP ${r.status} non-json: ${text.slice(0, 120)}`;
+      return null;
+    }
+    if (Array.isArray(j)) {
+      const bad = j.find((x) => x && x.error);
+      if (bad) lastKvError = `pipe ${String(bad.error).slice(0, 120)}`;
+      return j.map((x) => (x && x.result !== undefined ? x.result : null));
+    }
     if (j && Array.isArray(j.result)) return j.result;
+    if (j && j.error) lastKvError = `pipe HTTP ${r.status} ${String(j.error).slice(0, 120)}`;
     return null;
   } catch (e) {
+    lastKvError = String((e && e.message) || e).slice(0, 160);
     return null;
   }
 }
@@ -1649,7 +1676,33 @@ async function stats() {
     wallets += list.length;
     perUser.push({ chat: cid, wallets: list.length, notify: await notifyEnabled(cid) });
   }
-  return { users: users.length, wallets, perUser };
+  return { users: users.length, wallets, perUser, kv_error: lastKvError || '' };
+}
+
+/* Redis 연결 점검 (시크릿을 아는 사람만) */
+async function kvProbe() {
+  const out = { host: '', set: '', get: '', error: '' };
+  try {
+    out.host = new URL(KV_URL).host;
+  } catch (e) {}
+  const token = String(Date.now());
+  try {
+    const r1 = await fetch(KV_URL, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${KV_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(['SET', 'usdt:probe', token, 'EX', '120'])
+    });
+    out.set = `HTTP ${r1.status} ${(await r1.text()).slice(0, 120)}`;
+    const r2 = await fetch(KV_URL, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${KV_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(['GET', 'usdt:probe'])
+    });
+    out.get = `HTTP ${r2.status} ${(await r2.text()).slice(0, 120)}`;
+  } catch (e) {
+    out.error = String((e && e.message) || e).slice(0, 160);
+  }
+  return out;
 }
 
 module.exports = {
@@ -1658,6 +1711,7 @@ module.exports = {
   pollOnce,
   secretOk,
   stats,
+  kvProbe,
   WEBHOOK_SECRET,
   POLL_SECRET,
   BOT_TOKEN,
