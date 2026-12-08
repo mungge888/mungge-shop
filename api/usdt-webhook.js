@@ -9,18 +9,28 @@
  *
  * 보안: setWebhook 의 secret_token 과 같은 값이 헤더에 있어야 처리합니다.
  */
-const { handleUpdate, WEBHOOK_SECRET, BOT_TOKEN, kvReady } = require('./_usdt');
+const { handleUpdate, WEBHOOK_SECRET, POLL_SECRET, BOT_TOKEN, kvReady, secretOk, stats } = require('./_usdt');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
-    return res.status(200).json({
+    const base = {
       ok: true,
       bot: '@Mungge_bot',
       webhook: true,
       token: Boolean(BOT_TOKEN),
       db: kvReady(),
       secret: Boolean(WEBHOOK_SECRET)
-    });
+    };
+    /* ?secret=<USDT_POLL_SECRET> 을 붙이면 저장 현황(회원 수·지갑 수)까지 보여 줍니다. */
+    const provided = (req.query && (req.query.secret || req.query.s)) || req.headers['x-poll-secret'] || '';
+    if (secretOk(provided, POLL_SECRET)) {
+      try {
+        Object.assign(base, await stats());
+      } catch (e) {
+        base.stats_error = String((e && e.message) || e).slice(0, 120);
+      }
+    }
+    return res.status(200).json(base);
   }
 
   const header = req.headers['x-telegram-bot-api-secret-token'];

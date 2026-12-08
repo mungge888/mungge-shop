@@ -1639,11 +1639,25 @@ function secretOk(provided, expected) {
   }
 }
 
+/* 운영 현황 (회원 수·등록 지갑 수). 개인정보는 담지 않습니다. */
+async function stats() {
+  const users = await getUsers();
+  let wallets = 0;
+  const perUser = [];
+  for (const cid of users) {
+    const list = await getWallets(cid);
+    wallets += list.length;
+    perUser.push({ chat: cid, wallets: list.length, notify: await notifyEnabled(cid) });
+  }
+  return { users: users.length, wallets, perUser };
+}
+
 module.exports = {
   handleUpdate,
   handleInlineQuery,
   pollOnce,
   secretOk,
+  stats,
   WEBHOOK_SECRET,
   POLL_SECRET,
   BOT_TOKEN,
