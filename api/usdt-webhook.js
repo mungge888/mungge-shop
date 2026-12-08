@@ -19,6 +19,7 @@ const {
   secretOk,
   stats,
   kvProbe,
+  quoteProbe,
   kvLastError
 } = require('./_usdt');
 
@@ -37,6 +38,7 @@ module.exports = async (req, res) => {
       try {
         Object.assign(base, await stats());
         if (req.query && req.query.probe) base.kv = await kvProbe();
+        if (req.query && req.query.quote) base.quote = await quoteProbe();
       } catch (e) {
         base.stats_error = String((e && e.message) || e).slice(0, 160);
       }

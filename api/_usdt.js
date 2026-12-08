@@ -1662,6 +1662,22 @@ async function stats() {
   return { users: users.length, wallets, perUser, kv_error: lastKvError || '' };
 }
 
+/* 시세 조회 점검 — 봇이 실제로 보여 줄 시세 화면을 그대로 돌려줍니다. */
+async function quoteProbe() {
+  const q = await getQuote(true);
+  return {
+    usdt_krw: q.usdt_krw,
+    usdt_change_pct: q.usdt_change_pct,
+    usd_krw: q.usd_krw,
+    usd_src: q.usd_src,
+    trx_krw: q.trx_krw,
+    kimchi_pct: kimchiPct(q),
+    at: q.at,
+    errors: q.errors,
+    price_text: buildPrice(q)
+  };
+}
+
 /* Redis 연결 점검 (시크릿을 아는 사람만) */
 async function kvProbe() {
   const out = { host: '', set: '', get: '', error: '' };
@@ -1695,6 +1711,7 @@ module.exports = {
   secretOk,
   stats,
   kvProbe,
+  quoteProbe,
   kvLastError,
   WEBHOOK_SECRET,
   POLL_SECRET,
