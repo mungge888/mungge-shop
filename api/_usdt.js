@@ -1291,11 +1291,14 @@ async function handleMessage(msg) {
   }
 
   if (cmd === '/통계' || cmd === '/stats') {
-    /* 사장님 전용. 일반 회원에게는 아무 답도 하지 않습니다. */
+    /* 사장님 전용. 일반 회원에게는 아무 답도 하지 않습니다.
+     * 단체방에서 보내면 단체방에는 아무것도 쓰지 않고 사장님 개인 채팅으로만 보냅니다.
+     * (다른 회원 아이디·이름 목록이 단체방에 노출되지 않게) */
     if (!isAdmin(msg.from && msg.from.id)) return { handled: true, action: 'stats-denied' };
     await pendingAddClear(cid);
     await calcModeClear(cid);
-    await showStats(cid);
+    const target = !chat.type || chat.type === 'private' ? cid : Number(msg.from.id);
+    await showStats(target);
     return { handled: true, action: 'stats' };
   }
 
@@ -1406,7 +1409,9 @@ async function handleCallback(cb) {
       return { handled: true, action: 'stats-denied' };
     }
     await answerCallback(cbId);
-    await showStats(cid, messageId);
+    /* 단체방 메시지를 통계로 바꾸지 않습니다 — 사장님 개인 채팅에만 새로 보냅니다. */
+    if (chat.type && chat.type !== 'private') await showStats(Number(cb.from.id));
+    else await showStats(cid, messageId);
   } else if (data === 'w:add') {
     const wallets = await getWallets(cid);
     if (wallets.length >= MAX_WALLETS) {
