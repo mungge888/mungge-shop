@@ -39,6 +39,8 @@ const ADD_TIMEOUT_SEC = 600;
 const CALC_TIMEOUT_SEC = 600;
 const HTTP_TIMEOUT = 12000;
 const TRONSCAN_TX_URL = 'https://tronscan.org/#/transaction/%s';
+const WEBHOOK_URL = 'https://mungge-shop.vercel.app/api/usdt-webhook';
+const ALLOWED_UPDATES = ['message', 'callback_query', 'inline_query'];
 
 const ADDR_RE = /^T[1-9A-HJ-NP-Za-km-z]{33}$/;
 const USDT_UNIT_PAT = '(?:usdt|테더|티더|tether|usd|달러)';
@@ -1550,6 +1552,21 @@ async function handleUpdate(update) {
 /* =====================================================================
  * 입출금 감시 (cron/ scheduled-action 이 1분마다 호출)
  * ===================================================================== */
+/* 웹훅이 지워졌으면(예: PC판 봇을 다시 켜면 그 봇이 deleteWebhook 을 부릅니다) 다시 겁니다.
+ * 24시간 서버가 주인이 되도록 5분마다 스스로 확인합니다. */
+async function ensureWebhook() {
+  try {
+    const info = await tg('getWebhookInfo', {});
+    if (info && info.url === WEBHOOK_URL) return { webhook: 'ok', pending: info.pending_update_count || 0 };
+    const params = { url: WEBHOOK_URL, allowed_updates: ALLOWED_UPDATES, max_connections: 40 };
+    if (WEBHOOK_SECRET) params.secret_token = WEBHOOK_SECRET;
+    await tg('setWebhook', params);
+    return { webhook: 'restored', previous: (info && info.url) || '' };
+  } catch (e) {
+    return { webhook: 'error', error: String((e && e.message) || e).slice(0, 120) };
+  }
+}
+
 async function pollOnce(options) {
   const opts = options || {};
   const budgetMs = opts.budgetMs || 50000;
@@ -1629,6 +1646,7 @@ async function pollOnce(options) {
       if (skipIds.length) await markSeen(cid, addr, skipIds);
     }
   }
+  Object.assign(summary, await ensureWebhook());
   summary.ms = Date.now() - started;
   return summary;
 }
@@ -1730,6 +1748,7 @@ module.exports = {
   handleUpdate,
   handleInlineQuery,
   pollOnce,
+  ensureWebhook,
   secretOk,
   stats,
   kvProbe,
