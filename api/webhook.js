@@ -2,7 +2,8 @@ const BOT_TOKEN = process.env.BOT_TOKEN;
 const ADMIN_ID = process.env.ADMIN_ID || '8238353945';
 const KV_URL = process.env.KV_REST_API_URL;
 const KV_TOKEN = process.env.KV_REST_API_TOKEN;
-const SHOP_URL = 'https://mungge888.github.io/mungge-shop/?v=27';
+const SHOP_URL = 'https://mungge888.github.io/mungge-shop/?v=28';
+const { recordBotUse, getStats } = require('./_stats');
 
 const SHOP_BTN = {
     text: '멍게샵 쇼핑몰 바로가기',
@@ -63,26 +64,28 @@ module.exports = async (req, res) => {
                     });
                     await kv(['SADD', 'bot_users', uid]);
                     await kv(['HSET', 'bot_user_info', uid, info]);
+
+                    /* 봇 이용 통계 (사장님만 조회) — 오늘/누적 이용자, 최근 이용자 */
+                    try {
+                        await recordBotUse(kv, msg.from);
+                    } catch (e) {}
                 }
 
                 if (uid === ADMIN_ID && (txt === '/통계' || txt === '/stats' || txt === '/명단')) {
-                    const cnt = await kv(['SCARD', 'bot_users']);
-                    const rawList = await kv(['HGETALL', 'bot_user_info']);
-                    const lines = [];
-                    if (Array.isArray(rawList)) {
-                        for (let i = 0; i < rawList.length; i += 2) {
-                            try {
-                                const uinfo = JSON.parse(rawList[i + 1]);
-                                const tag = uinfo.username ? `${uinfo.username} (${uinfo.name})` : `${uinfo.name} [ID:${uinfo.id}]`;
-                                lines.push(`• ${tag} · ${uinfo.at || ''}`);
-                            } catch (e) {}
-                        }
-                    }
-                    const preview = lines.slice(-30).reverse().join('\n');
-                    await tg('sendMessage', {
-                        chat_id: chat.id,
-                        text: `📊 현재 저장된 봇 이용자: ${cnt === null ? 'DB 미연결' : cnt + '명'}` + (preview ? `\n\n${preview}` : '')
-                    });
+                    const s = await getStats(kv);
+                    const v = s.visitors || {};
+                    const b = s.bot || {};
+                    const fmt = (list) => (list || []).slice(0, 12)
+                        .map((x) => `• ${x.username || '[ID:' + x.id + ']'} (${x.name}) · ${x.at}`)
+                        .join('\n');
+                    let text = `📊 멍게샵 통계 · ${s.updatedAt || ''} (KST)\n\n`;
+                    text += `[미니앱 방문]\n• 오늘 ${v.todayUV || 0}명 / 조회 ${v.todayPV || 0}회\n• 누적 ${v.totalUV || 0}명 / 조회 ${v.totalPV || 0}회\n`;
+                    text += `\n[봇 이용 @MUNGGE888_BOT]\n• 오늘 ${b.todayUsers || 0}명\n• 누적 ${b.totalUsers || 0}명`;
+                    if (b.totalChats) text += `\n• 봇 대화 대상 전체 ${b.totalChats}명`;
+                    if (v.recent && v.recent.length) text += `\n\n[최근 미니앱 방문]\n${fmt(v.recent)}`;
+                    if (b.recent && b.recent.length) text += `\n\n[최근 봇 이용]\n${fmt(b.recent)}`;
+                    if (!s.db) text += '\n\n⚠️ DB 미연결';
+                    await tg('sendMessage', { chat_id: chat.id, text });
                 } else if (uid === ADMIN_ID && (txt === '/공지' || txt.startsWith('/공지 ') || txt === '/broadcast' || txt.startsWith('/broadcast '))) {
                     const bodyText = txt.replace(/^\/(공지|broadcast)\s*/, '').trim();
                     const replyMsg = msg.reply_to_message;

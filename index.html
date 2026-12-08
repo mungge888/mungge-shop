@@ -529,6 +529,82 @@
   .sub-btn-primary{background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#0B0D12}
   .sub-btn-ghost{background:rgba(255,255,255,.06); color:var(--txt); border:1px solid var(--line)}
   .sub-msg{font-size:12.5px; color:#F87171; margin:12px 0 0; min-height:18px}
+
+  /* ══ 사장님(관리자) 전용: 통계 · 상품 삭제 ══ */
+  .adm-btn{
+    position:absolute; top:12px; right:12px; z-index:3;
+    display:flex; align-items:center; gap:4px; padding:6px 10px; border-radius:999px;
+    border:1px solid rgba(232,192,96,.5); background:rgba(10,12,17,.78); color:#F6DE9E;
+    font-size:11.5px; font-weight:800; letter-spacing:-.01em; backdrop-filter:blur(8px);
+    box-shadow:0 4px 12px rgba(0,0,0,.35);
+  }
+  .adm-btn[hidden]{display:none!important}
+  .adm-btn:active{background:rgba(232,192,96,.22)}
+  @media (min-width:820px){
+    .adm-btn{position:static; align-self:flex-start; margin-left:4px; top:auto; right:auto}
+  }
+  .adm-del{
+    display:flex; align-items:center; justify-content:center; gap:6px; width:100%; height:44px;
+    margin:0 0 9px; border-radius:12px; border:1px solid rgba(248,113,113,.42);
+    background:rgba(248,113,113,.10); color:#FCA5A5; font-size:13.5px; font-weight:800; letter-spacing:-.01em;
+  }
+  .adm-del:active{background:rgba(248,113,113,.20)}
+  .adm-del-chip{
+    margin-left:auto; display:inline-flex; align-items:center; gap:4px;
+    padding:6px 10px; border-radius:999px; border:1px solid rgba(248,113,113,.5);
+    background:rgba(248,113,113,.12); color:#FCA5A5; font-size:11.5px; font-weight:800; letter-spacing:-.01em;
+    white-space:nowrap;
+  }
+  .adm-del-chip:active{background:rgba(248,113,113,.26)}
+
+  .adm-modal{
+    position:fixed; inset:0; z-index:9500; display:none; justify-content:center; align-items:flex-start;
+    background:rgba(6,8,12,.9); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
+  }
+  .adm-modal.open{display:flex}
+  .adm-panel{
+    width:100%; max-width:520px; max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    background:linear-gradient(180deg,#171C26 0%, #10141B 100%);
+    border:1px solid var(--gold-line); border-radius:20px;
+    box-shadow:0 24px 60px rgba(0,0,0,.65); padding:16px 16px 18px;
+    animation:admIn .26s var(--sheet-ease) both;
+  }
+  @keyframes admIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .adm-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:12px}
+  .adm-kicker{margin:0; font-size:10px; font-weight:800; letter-spacing:.16em; color:#B98E33}
+  .adm-title{margin:2px 0 0; font-size:19px; font-weight:800; letter-spacing:-.02em; color:#F6DE9E}
+  .adm-x{
+    flex:0 0 auto; width:32px; height:32px; border-radius:50%; border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.05); color:#D8DEE9; font-size:15px; line-height:1;
+  }
+  .adm-sec{margin-top:13px}
+  .adm-sec:first-child{margin-top:0}
+  .adm-sec-h{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 0 7px}
+  .adm-sec-h h4{margin:0; font-size:12.5px; font-weight:800; color:#E4E8EF; letter-spacing:-.01em}
+  .adm-sec-h span{font-size:10.5px; color:var(--muted)}
+  .adm-kpis{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px}
+  .adm-kpi{padding:9px 11px; border-radius:12px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07)}
+  .adm-kpi b{display:block; font-size:19px; font-weight:800; color:#F6DE9E; letter-spacing:-.02em; line-height:1.2}
+  .adm-kpi span{display:block; margin-top:2px; font-size:10.8px; color:#9AA3B2; letter-spacing:-.01em}
+  .adm-kpi.bot b{color:#8FE3C4}
+  .adm-foot{margin:8px 0 0; font-size:10.8px; color:#7E8798; line-height:1.5}
+  .adm-list{list-style:none; margin:0; padding:0; border-top:1px solid rgba(255,255,255,.06)}
+  .adm-list li{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.05)}
+  .adm-list li:last-child{border-bottom:0}
+  .adm-who{min-width:0}
+  .adm-who b{display:block; font-size:12.5px; font-weight:700; color:#EDF0F5; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:210px}
+  .adm-who span{display:block; font-size:10.5px; color:#8B93A5; letter-spacing:-.01em}
+  .adm-when{flex:0 0 auto; font-size:10.5px; color:#8B8471; font-variant-numeric:tabular-nums}
+  .adm-actions{display:flex; gap:7px; margin-top:15px}
+  .adm-act{
+    flex:1; height:44px; border-radius:12px; border:1px solid rgba(232,192,96,.4);
+    background:rgba(232,192,96,.10); color:#F3D98B; font-size:12.5px; font-weight:800; letter-spacing:-.01em;
+  }
+  .adm-act:active{background:rgba(232,192,96,.2)}
+  .adm-empty{padding:14px 4px; font-size:12px; color:#7E8798; text-align:center}
+  .adm-loading{padding:26px 0; text-align:center; font-size:12.5px; color:#9AA3B2}
+  .adm-err{margin:10px 0 0; padding:12px; border-radius:12px; background:rgba(248,113,113,.08); border:1px solid rgba(248,113,113,.3); color:#FCA5A5; font-size:12.5px; line-height:1.5; text-align:center}
 </style>
 </head>
 <body>
@@ -570,6 +646,7 @@
       <div class="chip"><b>최상급 퀄</b>1:1 정밀 검수</div>
       <div class="chip"><b>24H</b>문의 접수</div>
     </div>
+    <button class="adm-btn" id="adminStatsBtn" type="button" hidden aria-label="사장님 통계 보기">📊 통계</button>
   </header>
 
   <!-- ─── 움직이는 배민 30만 원 이벤트 배너 ─── -->
@@ -702,6 +779,20 @@
 </aside>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ─── 사장님 전용 통계 (관리자 계정에서만 열립니다) ─── -->
+<div class="adm-modal" id="adminStats" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="adminStatsTitle">
+  <div class="adm-panel">
+    <div class="adm-head">
+      <div>
+        <p class="adm-kicker">사장님 전용</p>
+        <h2 class="adm-title" id="adminStatsTitle">📊 멍게샵 통계</h2>
+      </div>
+      <button class="adm-x" type="button" data-adm-close aria-label="닫기">✕</button>
+    </div>
+    <div id="adminStatsBody"><p class="adm-loading">불러오는 중…</p></div>
+  </div>
+</div>
 
 <script>
 /* ══════════════════════════════════════════════════════════════════
@@ -1187,7 +1278,7 @@ function openSheet(id){
       <button class="sheet-close" type="button" aria-label="닫기" data-close>✕</button>
     </div>
     <div class="sheet-body">
-      <div class="sheet-meta"><span class="sheet-line">${p.line || ''}</span><span class="ship-pill ${shipKey(p)}">${shipLabel(p)}</span></div>
+      <div class="sheet-meta"><span class="sheet-line">${p.line || ''}</span><span class="ship-pill ${shipKey(p)}">${shipLabel(p)}</span>${isAdminUser() ? `<button class="adm-del-chip" type="button" data-del>🗑 상품 삭제</button>` : ''}</div>
       <h2 class="sheet-title" id="sheetTitle">${p.title}</h2>
       <p class="sheet-price">${won(p.price)}</p>
       <p class="sheet-usdt">${p.price ? usdtOf(p.price) + ' · 실시간 환율' : '가격은 1:1 문의로 안내드립니다'}</p>
@@ -1270,6 +1361,9 @@ sheetInner.addEventListener('input', e => {
 
 sheetInner.addEventListener('click', e => {
   if (e.target.closest('[data-close]')) { closeSheet(); return; }
+
+  /* 사장님 전용 — 상품 삭제 (확인 후 /api/admin-delete) */
+  if (e.target.closest('[data-del]')) { deleteAdminProduct(sheetData.product); return; }
 
   const colorBtn = e.target.closest('[data-color]');
   if (colorBtn){
@@ -1577,6 +1671,275 @@ render();
   render();
 })();
 
+/* ════════════════════════════════════════════════════════════
+   사장님(관리자) 전용 — 방문자·봇 통계 / 상품 삭제
+   ※ 화면에서 버튼을 숨기는 것은 보안이 아닙니다.
+     실제 차단은 서버(`/api/admin-stats`·`/api/admin-delete`)가
+     initData 서명과 관리자 ID를 확인해서 합니다.
+   ============================================================ */
+const ADMIN_ID = 8238353945;
+const ADMIN_API = 'https://mungge-shop.vercel.app/api';
+
+function adminTgUser(){
+  const tg = tgApp();
+  const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  return u || null;
+}
+function isAdminUser(){
+  const u = adminTgUser();
+  return !!(u && Number(u.id) === ADMIN_ID);
+}
+function adminInitData(){
+  const tg = tgApp();
+  return (tg && tg.initData) ? tg.initData : '';
+}
+function syncAdminUI(){
+  const on = isAdminUser();
+  document.body.classList.toggle('is-admin', on);
+  const btn = $('#adminStatsBtn');
+  if (btn) btn.hidden = !on;
+}
+
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const nfmt = n => Number(n || 0).toLocaleString('ko-KR');
+const shortAt = s => (s && s.length >= 16) ? s.slice(5, 16) : (s || '');
+
+function admKpi(val, label, cls){
+  return `<div class="adm-kpi${cls ? ' ' + cls : ''}"><b>${nfmt(val)}</b><span>${label}</span></div>`;
+}
+
+function admListHTML(items, empty){
+  if (!items || !items.length) return `<p class="adm-empty">${empty}</p>`;
+  return `<ul class="adm-list">${items.map(x => `<li>
+      <span class="adm-who"><b>${esc(x.username || '[ID:' + x.id + ']')}</b><span>${esc(x.name || '이름없음')}</span></span>
+      <span class="adm-when">${esc(shortAt(x.at))}</span>
+    </li>`).join('')}</ul>`;
+}
+
+let statsData = null;
+
+function renderAdminStats(data){
+  const body = $('#adminStatsBody');
+  if (!body) return;
+  if (!data){ body.innerHTML = '<p class="adm-loading">불러오는 중…</p>'; return; }
+  if (data.error){
+    body.innerHTML = `<p class="adm-err">${esc(data.error)}</p>
+      <div class="adm-actions"><button class="adm-act" type="button" data-adm-retry>🔄 다시 시도</button></div>`;
+    return;
+  }
+  const v = data.visitors || {};
+  const b = data.bot || {};
+  body.innerHTML = `
+    <div class="adm-sec">
+      <div class="adm-sec-h"><h4>미니앱 방문자</h4><span>${esc(data.updatedAt || '')} KST</span></div>
+      <div class="adm-kpis">
+        ${admKpi(v.todayUV, '오늘 방문자 (UV)')}
+        ${admKpi(v.todayPV, '오늘 조회수 (PV)')}
+        ${admKpi(v.totalUV, '누적 방문자 (UV)')}
+        ${admKpi(v.totalPV, '누적 조회수 (PV)')}
+      </div>
+      <p class="adm-foot">어제 ${nfmt(v.yesterdayUV)}명 방문 · 조회 ${nfmt(v.yesterdayPV)}회</p>
+    </div>
+    <div class="adm-sec">
+      <div class="adm-sec-h"><h4>봇 이용 · @MUNGGE888_BOT</h4><span>오늘 기준</span></div>
+      <div class="adm-kpis">
+        ${admKpi(b.todayUsers, '오늘 봇 이용자', 'bot')}
+        ${admKpi(b.totalUsers, '누적 봇 이용자', 'bot')}
+      </div>
+      <p class="adm-foot">봇 대화 대상 전체 ${nfmt(b.totalChats)}명</p>
+    </div>
+    <div class="adm-sec">
+      <div class="adm-sec-h"><h4>최근 방문자</h4><span>${(v.recent || []).length}명</span></div>
+      ${admListHTML((v.recent || []).slice(0, 10), '아직 방문 기록이 없습니다')}
+    </div>
+    <div class="adm-sec">
+      <div class="adm-sec-h"><h4>최근 봇 이용자</h4><span>${(b.recent || []).length}명</span></div>
+      ${admListHTML((b.recent || []).slice(0, 10), '아직 봇 이용 기록이 없습니다')}
+    </div>
+    <div class="adm-actions">
+      <button class="adm-act" type="button" data-adm-csv>⬇️ CSV 저장</button>
+      <button class="adm-act" type="button" data-adm-copy>📋 텍스트 복사</button>
+    </div>
+    <p class="adm-foot" style="text-align:center">화면에는 10명씩 보이고, CSV에는 전체 20명이 담깁니다.</p>`;
+}
+
+async function openAdminStats(){
+  if (!isAdminUser()) return;
+  const el = $('#adminStats');
+  if (!el) return;
+  el.classList.add('open');
+  el.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  statsData = null;
+  renderAdminStats(null);
+  haptic('light');
+  try {
+    const res = await fetch(ADMIN_API + '/admin-stats', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData: adminInitData() })
+    });
+    if (res.status === 403){ renderAdminStats({ error: '사장님 계정에서만 볼 수 있습니다.' }); return; }
+    const data = await res.json();
+    if (!data || !data.ok){ renderAdminStats({ error: '통계를 불러오지 못했습니다.' }); return; }
+    statsData = data;
+    renderAdminStats(data);
+  } catch (e){
+    renderAdminStats({ error: '연결이 원활하지 않습니다. 잠시 후 다시 열어 주세요.' });
+  }
+}
+
+function closeAdminStats(){
+  const el = $('#adminStats');
+  if (!el) return;
+  el.classList.remove('open');
+  el.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+function statsCSV(d){
+  const v = d.visitors || {};
+  const b = d.bot || {};
+  const rows = [];
+  rows.push(['구분', '값']);
+  rows.push(['기준 시각(KST)', d.updatedAt || '']);
+  rows.push(['오늘 방문자(UV)', v.todayUV || 0]);
+  rows.push(['오늘 조회수(PV)', v.todayPV || 0]);
+  rows.push(['어제 방문자(UV)', v.yesterdayUV || 0]);
+  rows.push(['어제 조회수(PV)', v.yesterdayPV || 0]);
+  rows.push(['누적 방문자(UV)', v.totalUV || 0]);
+  rows.push(['누적 조회수(PV)', v.totalPV || 0]);
+  rows.push(['오늘 봇 이용자', b.todayUsers || 0]);
+  rows.push(['누적 봇 이용자', b.totalUsers || 0]);
+  rows.push(['봇 대화 대상 전체', b.totalChats || 0]);
+  rows.push([]);
+  rows.push(['최근 방문자', '텔레그램 ID', '이름', '시각(KST)']);
+  (v.recent || []).forEach(x => rows.push([x.username || '', x.id, x.name || '', x.at || '']));
+  rows.push([]);
+  rows.push(['최근 봇 이용자', '텔레그램 ID', '이름', '시각(KST)']);
+  (b.recent || []).forEach(x => rows.push([x.username || '', x.id, x.name || '', x.at || '']));
+  return rows.map(r => r.map(c => `"${String(c == null ? '' : c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+}
+
+function downloadStatsCSV(){
+  if (!statsData) return;
+  try {
+    const blob = new Blob(['\ufeff' + statsCSV(statsData)], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = (statsData.updatedAt || '').replace(/[-: ]/g, '').slice(0, 12) || 'stats';
+    a.href = url;
+    a.download = `mungge_stats_${stamp}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast('CSV 저장 완료');
+  } catch (e) { toast('CSV 저장 실패'); }
+}
+
+function statsText(){
+  if (!statsData) return '';
+  const v = statsData.visitors || {};
+  const b = statsData.bot || {};
+  return [
+    `[멍게샵 통계] ${statsData.updatedAt || ''} KST`,
+    `미니앱 방문 — 오늘 ${v.todayUV}명 / 조회 ${v.todayPV}회 · 누적 ${v.totalUV}명 / ${v.totalPV}회`,
+    `봇 이용 — 오늘 ${b.todayUsers}명 · 누적 ${b.totalUsers}명`,
+    '',
+    '[최근 방문자]',
+    ...(v.recent || []).map(x => `${x.at} ${x.username || '[ID:' + x.id + ']'} (${x.name || ''})`),
+    '',
+    '[최근 봇 이용자]',
+    ...(b.recent || []).map(x => `${x.at} ${x.username || '[ID:' + x.id + ']'} (${x.name || ''})`)
+  ].join('\n');
+}
+
+async function copyStatsText(){
+  if (!statsData) return;
+  const txt = statsText();
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(txt);
+      toast('통계 복사 완료');
+      return;
+    }
+    throw new Error('no clipboard');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) {}
+    document.body.removeChild(ta);
+    toast(ok ? '통계 복사 완료' : '복사할 수 없어요');
+  }
+}
+
+/* 확인 팝업 — 텔레그램 확인창 → 브라우저 confirm 순서로 대체 */
+function adminConfirm(title, message){
+  const tg = tgApp();
+  return new Promise(resolve => {
+    if (tg && typeof tg.showConfirm === 'function'){
+      try { tg.showConfirm(message, ok => resolve(!!ok)); return; } catch (e) {}
+    }
+    try { resolve(window.confirm(title + '\n\n' + message)); } catch (e) { resolve(false); }
+  });
+}
+
+async function deleteAdminProduct(p){
+  if (!isAdminUser() || !p || !p.id) return;
+  const label = `#${p.seq || ''} ${p.title || ''}`.trim();
+  const ok = await adminConfirm('상품 삭제', `${label}\n\n삭제하면 되돌릴 수 없습니다. 계속할까요?`);
+  if (!ok) return;
+  try {
+    const res = await fetch(ADMIN_API + '/admin-delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData: adminInitData(), id: p.id })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data && data.ok){
+      const i = PRODUCTS.findIndex(x => x.id === p.id);
+      if (i >= 0) PRODUCTS.splice(i, 1);
+      closeSheet();
+      buildPills();
+      buildBrandBar();
+      buildShips();
+      render();
+      toast('상품 삭제 완료');
+    } else if (res.status === 403){
+      toast('권한이 없습니다');
+    } else if (res.status === 404){
+      toast('이미 삭제된 상품입니다');
+    } else {
+      toast('삭제 실패 · 다시 시도해 주세요');
+    }
+  } catch (e){
+    toast('연결 오류 · 다시 시도해 주세요');
+  }
+}
+
+document.addEventListener('click', e => {
+  if (e.target.closest('#adminStatsBtn')){ openAdminStats(); return; }
+  if (e.target.closest('[data-adm-close]')){ closeAdminStats(); return; }
+  if (e.target.closest('[data-adm-retry]')){ openAdminStats(); return; }
+  if (e.target.closest('[data-adm-csv]')){ downloadStatsCSV(); return; }
+  if (e.target.closest('[data-adm-copy]')){ copyStatsText(); return; }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#adminStats') && $('#adminStats').classList.contains('open')) closeAdminStats();
+});
+
+syncAdminUI();
+/* 텔레그램 WebApp 초기화가 늦는 경우를 대비해 한 번 더 확인 */
+setTimeout(syncAdminUI, 600);
+setTimeout(syncAdminUI, 1800);
+
 /* 테스트용 노출 (자동 점검 스크립트가 사용) */
 window.__munggeShop = {
   products: PRODUCTS,
@@ -1590,6 +1953,11 @@ window.__munggeShop = {
   brands: BRANDS,
   openSheet: openSheet,
   closeSheet: closeSheet,
+  isAdminUser: isAdminUser,
+  openAdminStats: openAdminStats,
+  closeAdminStats: closeAdminStats,
+  deleteAdminProduct: deleteAdminProduct,
+  stats: () => statsData,
   inquiryUrl: inquiryUrl,
   state: () => ({ cat: curCat, brand: curBrand, ship: curShip, query: curQuery, sheet: { id: sheetData.product && sheetData.product.id, size: sheetData.size, color: sheetData.color, pay: sheetData.pay } })
 };

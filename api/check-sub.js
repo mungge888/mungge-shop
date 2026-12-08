@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { recordVisit } = require('./_stats');
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -69,6 +70,11 @@ module.exports = async (req, res) => {
       });
       await kv(['SADD', 'bot_users', uid]);
       await kv(['HSET', 'bot_user_info', uid, info]);
+
+      /* 미니앱 방문 통계 (사장님만 조회) — 오늘/누적 UV·PV, 최근 방문자 */
+      try {
+        await recordVisit(kv, user);
+      } catch (e) {}
     }
 
     const tgRes = await fetch(
