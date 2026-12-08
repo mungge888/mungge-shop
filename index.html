@@ -590,6 +590,70 @@
   }
   .adm-del-chip:active{background:rgba(248,113,113,.26)}
 
+  /* 사장님 전용 — 금액 수정 칩 + 금액 입력 시트 */
+  .adm-chips{margin-left:auto; display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap}
+  .adm-price-chip{
+    display:inline-flex; align-items:center; gap:4px;
+    padding:6px 10px; border-radius:999px; border:1px solid rgba(232,192,96,.55);
+    background:rgba(232,192,96,.14); color:#F6DE9E; font-size:11.5px; font-weight:800; letter-spacing:-.01em;
+    white-space:nowrap;
+  }
+  .adm-price-chip:active{background:rgba(232,192,96,.28)}
+  .adm-price[hidden]{display:none!important}
+  .adm-price{
+    position:fixed; inset:0; z-index:9600; display:flex; align-items:center; justify-content:center;
+    background:rgba(6,8,12,.86); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
+    padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .adm-price-card{
+    width:100%; max-width:344px; background:linear-gradient(180deg,#1A1F29 0%,#10141B 100%);
+    border:1px solid rgba(232,192,96,.34); border-radius:20px; padding:16px 16px 15px;
+    box-shadow:0 24px 60px rgba(0,0,0,.7); animation:admIn .24s var(--sheet-ease) both;
+  }
+  .adm-price-card .adm-kicker{margin:0; font-size:9.5px; letter-spacing:.18em; color:#B98E33}
+  .adm-price-title{margin:3px 0 0; font-size:17px; font-weight:800; letter-spacing:-.02em; color:#F6DE9E}
+  .adm-price-name{margin:6px 0 0; font-size:11.5px; line-height:1.45; color:#8B93A5;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all}
+  .adm-price-now{display:flex; align-items:baseline; gap:6px; margin:11px 0 0; padding:9px 11px; border-radius:11px;
+    background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); font-size:11px; color:#8B93A5}
+  .adm-price-now b{font-size:15px; font-weight:800; color:#F2F5FA; letter-spacing:-.02em}
+  .adm-price-now span{margin-left:auto; font-size:11px; color:#7E8798}
+  .adm-price-label{display:block; margin:12px 0 6px; font-size:11px; font-weight:700; color:#9AA3B2; letter-spacing:.02em}
+  .adm-price-input{display:flex; align-items:center; gap:6px; height:52px; padding:0 13px; border-radius:13px;
+    background:#0C1017; border:1px solid rgba(232,192,96,.35)}
+  .adm-price-input input{
+    flex:1; min-width:0; height:100%; border:0; background:transparent; color:#F5F7FA;
+    font-family:inherit; font-size:21px; font-weight:800; letter-spacing:-.02em; text-align:right; outline:none;
+    font-variant-numeric:tabular-nums;
+  }
+  .adm-price-input input::placeholder{color:#4E5666; font-weight:700; font-size:17px}
+  .adm-price-input span{font-size:13px; font-weight:700; color:#9AA3B2}
+  .adm-price-quick{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:8px}
+  .adm-price-quick button{
+    height:34px; border-radius:10px; border:1px solid rgba(255,255,255,.10); background:rgba(255,255,255,.05);
+    color:#D8DEE9; font-family:inherit; font-size:11.5px; font-weight:800; letter-spacing:-.01em;
+  }
+  .adm-price-quick button:active{background:rgba(232,192,96,.18); color:#F6DE9E}
+  .adm-price-preview{margin:9px 0 0; font-size:11.5px; color:#7E8798; text-align:center; letter-spacing:-.01em}
+  .adm-price-preview b{color:#F6DE9E; font-weight:800}
+  .adm-price-actions{display:flex; gap:7px; margin-top:13px}
+  .adm-price-actions button{flex:1; height:46px; border-radius:12px; font-family:inherit; font-size:13.5px; font-weight:800; letter-spacing:-.01em}
+  .adm-price-cancel{border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05); color:#C3CAD6}
+  .adm-price-save{border:1px solid rgba(232,192,96,.6); background:linear-gradient(180deg,#F2D690,#D2A845); color:#171307}
+  .adm-price-save:disabled{opacity:.6}
+  .adm-price-hint{margin:9px 0 0; font-size:10.5px; line-height:1.5; color:#6B7383; text-align:center; letter-spacing:-.01em}
+
+  /* 목록 더 보기 (14,000건 점진 렌더링) */
+  #moreWrap{margin:16px 0 2px; display:flex; justify-content:center}
+  #moreWrap[hidden]{display:none!important}
+  #moreBtn{
+    min-width:180px; height:44px; padding:0 20px; border-radius:999px;
+    border:1px solid rgba(232,192,96,.4); background:rgba(232,192,96,.10); color:#F3D98B;
+    font-family:inherit; font-size:12.5px; font-weight:800; letter-spacing:-.01em;
+  }
+  #moreBtn:active{background:rgba(232,192,96,.2)}
+  #moreBtn span{color:#8B8471; font-weight:700}
+
   .adm-modal{
     position:fixed; inset:0; z-index:9500; display:none; justify-content:center; align-items:flex-start;
     background:rgba(6,8,12,.9); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
@@ -730,6 +794,11 @@
   <!-- ─── 상품 그리드 ─── -->
   <section class="grid" id="grid" aria-live="polite"></section>
 
+  <!-- 14,000건 점진 렌더링: 다음 묶음 불러오기 -->
+  <div id="moreWrap" hidden>
+    <button id="moreBtn" type="button">더 보기<span id="moreN"></span></button>
+  </div>
+
   <div id="inqBanner" style="margin:18px 0 4px;padding:18px 16px;border-radius:18px;background:var(--card);border:1px solid rgba(230,199,117,.38)">
     <div style="font-size:15.5px;font-weight:700;color:#F2F5FA">찾는 상품이 없으신가요?</div>
     <p style="margin:6px 0 14px;font-size:13px;line-height:1.55;color:#B8C0D0">상품이 많아 전부 올리지 못했어요.<br><span style="color:var(--gold)">원하시는 사진·모델명 보내주시면 바로 안내해 드립니다!</span></p>
@@ -842,6 +911,33 @@
   </div>
 </div>
 
+<!-- ─── 사장님 전용 금액 수정 (관리자 계정에서만 열립니다) ─── -->
+<div class="adm-price" id="priceEdit" role="dialog" aria-modal="true" aria-labelledby="priceEditTitle" aria-hidden="true" hidden>
+  <div class="adm-price-card">
+    <p class="adm-kicker">사장님 전용</p>
+    <h2 class="adm-price-title" id="priceEditTitle">💰 금액 수정</h2>
+    <p class="adm-price-name" id="priceName"></p>
+    <div class="adm-price-now">지금 <b id="priceNow">—</b><span id="priceNowUsdt"></span></div>
+    <label class="adm-price-label" for="priceInput">새 금액</label>
+    <div class="adm-price-input">
+      <input id="priceInput" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="예: 250000" aria-label="새 금액(원)">
+      <span>원</span>
+    </div>
+    <div class="adm-price-quick">
+      <button type="button" data-price-add="10000">+1만</button>
+      <button type="button" data-price-add="50000">+5만</button>
+      <button type="button" data-price-add="100000">+10만</button>
+      <button type="button" data-price-add="-10000">-1만</button>
+    </div>
+    <p class="adm-price-preview" id="pricePreview"></p>
+    <div class="adm-price-actions">
+      <button class="adm-price-cancel" type="button" data-price-cancel>취소</button>
+      <button class="adm-price-save" type="button" data-price-save id="priceSave">저장</button>
+    </div>
+    <p class="adm-price-hint">저장하면 미니앱 목록·상세의 원화·USDT 가격이 바로 바뀝니다.</p>
+  </div>
+</div>
+
 <script>
 /* ══════════════════════════════════════════════════════════════════
    ⓪ 샵 설정 — 여기만 바꾸면 결제·문의가 전부 바뀝니다.
@@ -891,6 +987,14 @@ const IMAGES = {
    stock  : true = 문의 가능 / false = 품절
    ══════════════════════════════════════════════════════════════════ */
 const PRODUCTS = [];
+/* 정적 카탈로그 버전 — data/products_bulk.json 을 새로 만들면 이 값을 바꿉니다. */
+const BULK_VERSION = '20261208';
+/* 같은 저장소가 GitHub Pages 와 Vercel 양쪽에서 열리므로, 한쪽에 파일이 없으면 다른 쪽에서 받아옵니다. */
+const BULK_URLS = [
+  'data/products_bulk.json?v=' + BULK_VERSION,
+  'https://mungge888.github.io/mungge-shop/data/products_bulk.json?v=' + BULK_VERSION,
+  'https://mungge-shop.vercel.app/data/products_bulk.json?v=' + BULK_VERSION
+];
 
 /* ══════════════════════════════════════════════════════════════════
    ③ 카테고리 탭
@@ -1146,6 +1250,11 @@ function readyCardHTML(c){
 /* — 목록 렌더 — */
 let productsLoaded = false;
 
+/* 14,000건을 한 번에 DOM으로 그리면 텔레그램 웹뷰가 버벅이므로 정해진 개수씩 나눠 그립니다. */
+const PAGE_SIZE = 24;
+let shownCount = PAGE_SIZE;
+let pageKey = '';
+
 function render(){
   const q = norm(curQuery);
   const isNotice = curCat === 'notice';
@@ -1182,9 +1291,13 @@ function render(){
       grid.innerHTML = readyCats.map(readyCardHTML).join('');
       countEl.textContent = readyCats.length + '개 카테고리';
     } else {
-      grid.innerHTML = list.map(cardHTML).join('');
-      countEl.textContent = list.length + '개 상품';
+      const key = [curCat, curShip, curBrand, curQuery].join('|');
+      if (key !== pageKey){ pageKey = key; shownCount = PAGE_SIZE; }
+      const shown = list.slice(0, shownCount);
+      grid.innerHTML = shown.map(cardHTML).join('');
+      countEl.textContent = list.length.toLocaleString('ko-KR') + '개 상품';
     }
+    updateMore(list, isNotice, useReady);
   }
 
   pillsEl.querySelectorAll('.pill').forEach(b => {
@@ -1201,6 +1314,41 @@ function render(){
     });
   }
 }
+
+/* — 다음 묶음 불러오기 (스크롤 끝에 가까워지거나 버튼을 누르면) — */
+function updateMore(list, isNotice, useReady){
+  const wrap = $('#moreWrap');
+  if (!wrap) return;
+  const rest = (list || []).length - shownCount;
+  wrap.hidden = isNotice || useReady || rest <= 0;
+  const n = $('#moreN');
+  if (n) n.textContent = rest > 0 ? ' (' + rest.toLocaleString('ko-KR') + '개 남음)' : '';
+}
+
+function loadMore(){
+  const wrap = $('#moreWrap');
+  if (!wrap || wrap.hidden) return;
+  shownCount += PAGE_SIZE;
+  render();
+  requestAnimationFrame(maybeMore);
+}
+
+function maybeMore(){
+  if (!productsLoaded) return;
+  const wrap = $('#moreWrap');
+  if (!wrap || wrap.hidden) return;
+  const r = wrap.getBoundingClientRect();
+  if (r.top < window.innerHeight + 700) loadMore();
+}
+
+let moreTick = false;
+window.addEventListener('scroll', () => {
+  if (moreTick) return;
+  moreTick = true;
+  requestAnimationFrame(() => { moreTick = false; maybeMore(); });
+}, { passive: true });
+
+$('#moreBtn') && $('#moreBtn').addEventListener('click', loadMore);
 
 /* — 선택한 칩이 줄 왼쪽에 오도록 정렬 (잘린 칩이 남지 않게) — */
 function alignRow(rowEl){
@@ -1315,6 +1463,7 @@ function openSheet(id){
   const sizes = p.sizes || [];
   sheetData = { product:p, size:'', color:colors[0] || null, pay:'USDT' };
   const sizeHint = sizes.length ? sizes.join(', ') : '직접 입력';
+  const sizePh = sizes.length ? `사이즈 입력 (예: ${sizeHint})` : '사이즈 입력 (예: 260, M / FREE)';
 
   sheetInner.innerHTML = `
     <div class="sheet-img">
@@ -1326,16 +1475,16 @@ function openSheet(id){
       <button class="sheet-close" type="button" aria-label="닫기" data-close>✕</button>
     </div>
     <div class="sheet-body">
-      <div class="sheet-meta"><span class="sheet-line">${p.line || ''}</span><span class="ship-pill ${shipKey(p)}">${shipLabel(p)}</span>${isAdminUser() ? `<button class="adm-del-chip" type="button" data-del>🗑 상품 삭제</button>` : ''}</div>
+      <div class="sheet-meta"><span class="sheet-line">${p.line || ''}</span><span class="ship-pill ${shipKey(p)}">${shipLabel(p)}</span>${isAdminUser() ? `<span class="adm-chips"><button class="adm-price-chip" type="button" data-price>💰 금액 수정</button><button class="adm-del-chip" type="button" data-del>🗑 상품 삭제</button></span>` : ''}</div>
       <h2 class="sheet-title" id="sheetTitle">${p.title}</h2>
       <p class="sheet-price">${won(p.price)}</p>
       <p class="sheet-usdt">${p.price ? usdtOf(p.price) + ' · 실시간 환율' : '가격은 1:1 문의로 안내드립니다'}</p>
-      <p class="sheet-desc">${p.desc || ''}</p>
+      <p class="sheet-desc">${p.desc || (shipKey(p) === 'kr' ? '국내배송 · 1대1 QC 검수 후 1~2일 출고' : '해외배송 · 1대1 QC 검수 후 약 7일 출고')}</p>
 
       <div class="sect">
         <div class="sect-h"><h4>사이즈</h4><span>직접 입력${sizes.length ? ' (추천: ' + sizeHint + ')' : ''}</span></div>
         <input class="size-input" id="sizeInput" type="text" autocomplete="off"
-               placeholder="사이즈 입력 (예: ${sizeHint})">
+               placeholder="${sizePh}">
       </div>
 
       ${colors.length ? `<div class="sect">
@@ -1412,6 +1561,9 @@ sheetInner.addEventListener('click', e => {
 
   /* 사장님 전용 — 상품 삭제 (확인 후 /api/admin-delete) */
   if (e.target.closest('[data-del]')) { deleteAdminProduct(sheetData.product); return; }
+
+  /* 사장님 전용 — 금액 수정 (시트 → /api/admin-update) */
+  if (e.target.closest('[data-price]')) { openPriceEdit(sheetData.product); return; }
 
   const colorBtn = e.target.closest('[data-color]');
   if (colorBtn){
@@ -1762,20 +1914,62 @@ render();
 })();
 
 (async function loadProducts(){
-  try {
-    const res = await fetch('https://mungge-shop.vercel.app/api/products?t=' + Date.now(), { cache: 'no-store' });
-    const data = await res.json();
-    if (data && data.ok && Array.isArray(data.products)) {
-      PRODUCTS.length = 0;
-      data.products.forEach(p => PRODUCTS.push(p));
-    }
-  } catch (e) {}
+  /* 상품은 두 갈래로 받아 합칩니다.
+       ① /api/products  — 봇·사장님이 새로 등록한 상품 + 관리자 삭제/금액수정 목록 (작음, 실시간)
+       ② data/products_bulk.json — 해외상품 13,655건 정적 카탈로그 (Vercel·GitHub Pages 공통, CDN 캐시)
+     14,000건을 API 한 응답에 담으면 Vercel 4.5MB 한도를 넘길 수 있어 이렇게 나눴니다. */
+  const [live, bulk] = await Promise.all([fetchLiveProducts(), fetchBulkProducts()]);
+  const deleted = new Set((live && live.deleted) || []);
+  const overrides = (live && live.overrides) || {};
+  const merged = [];
+
+  function priceOf(p){
+    const o = overrides[p.id];
+    return Object.assign({}, p, (o === undefined ? {} : { price: o }));
+  }
+
+  ((live && live.products) || []).forEach(p => {
+    if (!p || !p.id || deleted.has(p.id)) return;
+    merged.push(priceOf(p));
+  });
+
+  /* 정적 카탈로그와 이미 등록된 상품이 겹치면(같은 imweb 상품번호) 등록본만 남깁니다. */
+  const haveSrc = new Set(merged.filter(p => p.srcId).map(p => 'b' + p.srcId));
+  (bulk || []).forEach(p => {
+    if (!p || !p.id || deleted.has(p.id) || haveSrc.has(p.id)) return;
+    merged.push(priceOf(p));
+  });
+
+  PRODUCTS.length = 0;
+  merged.forEach(p => PRODUCTS.push(p));
   productsLoaded = true;
   buildPills();
   buildBrandBar();
   buildShips();
   render();
+  requestAnimationFrame(maybeMore);
 })();
+
+async function fetchLiveProducts(){
+  try {
+    const res = await fetch('https://mungge-shop.vercel.app/api/products?t=' + Date.now(), { cache: 'no-store' });
+    const data = await res.json();
+    if (data && data.ok) return data;
+  } catch (e) {}
+  return null;
+}
+
+async function fetchBulkProducts(){
+  for (const url of BULK_URLS){
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (data && Array.isArray(data.products)) return data.products;
+    } catch (e) {}
+  }
+  return [];
+}
 
 /* ════════════════════════════════════════════════════════════
    사장님(관리자) 전용 — 방문자·봇 통계 / 상품 삭제
@@ -2030,14 +2224,147 @@ async function deleteAdminProduct(p){
   }
 }
 
+/* ─── 사장님 전용 — 금액 수정 ───────────────────────────────
+   시트의 💰 금액 수정 → 입력창(모달) → /api/admin-update → 화면 가격 즉시 교체
+   ※ 실제 차단은 서버가 initData 서명 + 관리자 ID로 합니다. */
+let priceTarget = null;
+
+function priceDigits(v){
+  return String(v == null ? '' : v).replace(/[^0-9]/g, '');
+}
+
+function openPriceEdit(p){
+  if (!isAdminUser() || !p || !p.id) return;
+  const el = $('#priceEdit');
+  if (!el) return;
+  priceTarget = p;
+  $('#priceName').textContent = [p.seq ? '#' + p.seq : '', p.title || ''].filter(Boolean).join(' · ');
+  $('#priceNow').textContent = p.price ? won(p.price) : '가격 문의';
+  $('#priceNowUsdt').textContent = p.price ? usdtOf(p.price) : '';
+  const inp = $('#priceInput');
+  inp.value = p.price ? String(p.price) : '';
+  updatePricePreview();
+  el.hidden = false;
+  el.setAttribute('aria-hidden', 'false');
+  haptic('light');
+  setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) {} }, 120);
+}
+
+function closePriceEdit(){
+  const el = $('#priceEdit');
+  if (!el) return;
+  el.hidden = true;
+  el.setAttribute('aria-hidden', 'true');
+  priceTarget = null;
+}
+
+function priceEditOpen(){
+  const el = $('#priceEdit');
+  return !!(el && !el.hidden);
+}
+
+function updatePricePreview(){
+  const v = Number(priceDigits($('#priceInput').value));
+  const out = $('#pricePreview');
+  if (!out) return;
+  out.innerHTML = v
+    ? `<b>${won(v)}</b> · ${usdtOf(v) || '환율 확인 중'}`
+    : '0원으로 저장하면 <b>가격 문의</b>로 표시됩니다';
+}
+
+async function savePriceEdit(){
+  if (!priceTarget) return;
+  const raw = priceDigits($('#priceInput').value);
+  if (raw === '') { toast('새 금액을 입력해 주세요'); return; }
+  const price = Number(raw);
+  if (!Number.isFinite(price) || price > 100000000) { toast('금액을 확인해 주세요'); return; }
+
+  const btn = $('#priceSave');
+  const target = priceTarget;
+  if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
+  try {
+    const res = await fetch(ADMIN_API + '/admin-update', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        initData: adminInitData(),
+        id: target.id,
+        price,
+        title: target.title || '',
+        seq: target.seq || null
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data && data.ok){
+      applyPriceLocally(target.id, data.price);
+      closePriceEdit();
+      toast('금액 수정 완료 · ' + won(data.price));
+    } else if (res.status === 403){
+      toast('권한이 없습니다');
+    } else if (res.status === 400){
+      toast('금액을 확인해 주세요');
+    } else if (res.status === 404){
+      toast('상품을 찾을 수 없습니다');
+    } else {
+      toast('수정 실패 · 다시 시도해 주세요');
+    }
+  } catch (e){
+    toast('연결 오류 · 다시 시도해 주세요');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '저장'; }
+  }
+}
+
+/* 저장 성공 — 상세 시트와 목록 카드의 원화/USDT 를 다시 그리지 않고 바로 교체 */
+function applyPriceLocally(id, price){
+  const p = PRODUCTS.find(x => x.id === id);
+  if (p) p.price = price;
+  if (sheetData.product && sheetData.product.id === id){
+    const sp = sheetInner.querySelector('.sheet-price');
+    if (sp) sp.textContent = won(price);
+    const su = sheetInner.querySelector('.sheet-usdt');
+    if (su) su.textContent = price ? usdtOf(price) + ' · 실시간 환율' : '가격은 1:1 문의로 안내드립니다';
+  }
+  const card = grid.querySelector('.card[data-id="' + String(id).replace(/"/g, '') + '"]');
+  if (card){
+    const c1 = card.querySelector('.price');
+    if (c1) c1.textContent = won(price);
+    const c2 = card.querySelector('.usdt');
+    if (c2) c2.textContent = price ? usdtOf(price) : '가격 문의';
+  }
+}
+
 document.addEventListener('click', e => {
   if (e.target.closest('#adminStatsBtn')){ openAdminStats(); return; }
+  if (e.target.closest('[data-price-cancel]')){ closePriceEdit(); return; }
+  if (e.target.closest('[data-price-save]')){ savePriceEdit(); return; }
+  const add = e.target.closest('[data-price-add]');
+  if (add){
+    const inp = $('#priceInput');
+    const cur = Number(priceDigits(inp.value)) || 0;
+    const next = Math.max(0, cur + Number(add.dataset.priceAdd || 0));
+    inp.value = String(next);
+    updatePricePreview();
+    haptic('light');
+    return;
+  }
   if (e.target.closest('[data-adm-close]')){ closeAdminStats(); return; }
   if (e.target.closest('[data-adm-retry]')){ openAdminStats(); return; }
   if (e.target.closest('[data-adm-csv]')){ downloadStatsCSV(); return; }
   if (e.target.closest('[data-adm-copy]')){ copyStatsText(); return; }
 });
+document.addEventListener('input', e => {
+  if (e.target && e.target.id === 'priceInput'){
+    const digits = priceDigits(e.target.value).slice(0, 9);
+    if (digits !== e.target.value) e.target.value = digits;
+    updatePricePreview();
+  }
+});
 document.addEventListener('keydown', e => {
+  if (priceEditOpen()){
+    if (e.key === 'Escape'){ closePriceEdit(); return; }
+    if (e.key === 'Enter' && e.target && e.target.id === 'priceInput'){ e.preventDefault(); savePriceEdit(); return; }
+  }
   if (e.key === 'Escape' && $('#adminStats') && $('#adminStats').classList.contains('open')) closeAdminStats();
 });
 
@@ -2063,6 +2390,12 @@ window.__munggeShop = {
   openAdminStats: openAdminStats,
   closeAdminStats: closeAdminStats,
   deleteAdminProduct: deleteAdminProduct,
+  openPriceEdit: openPriceEdit,
+  closePriceEdit: closePriceEdit,
+  savePriceEdit: savePriceEdit,
+  priceEditOpen: priceEditOpen,
+  loadMore: loadMore,
+  pages: () => ({ shown: shownCount, total: PRODUCTS.length }),
   stats: () => statsData,
   inquiryUrl: inquiryUrl,
   state: () => ({ cat: curCat, brand: curBrand, ship: curShip, query: curQuery, sheet: { id: sheetData.product && sheetData.product.id, size: sheetData.size, color: sheetData.color, pay: sheetData.pay } })
