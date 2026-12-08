@@ -1666,6 +1666,10 @@ function secretOk(provided, expected) {
   }
 }
 
+function kvLastError() {
+  return lastKvError;
+}
+
 /* 운영 현황 (회원 수·등록 지갑 수). 개인정보는 담지 않습니다. */
 async function stats() {
   const users = await getUsers();
@@ -1712,6 +1716,7 @@ module.exports = {
   secretOk,
   stats,
   kvProbe,
+  kvLastError,
   WEBHOOK_SECRET,
   POLL_SECRET,
   BOT_TOKEN,

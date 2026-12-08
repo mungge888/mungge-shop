@@ -18,7 +18,8 @@ const {
   kvReady,
   secretOk,
   stats,
-  kvProbe
+  kvProbe,
+  kvLastError
 } = require('./_usdt');
 
 module.exports = async (req, res) => {
@@ -62,7 +63,8 @@ module.exports = async (req, res) => {
 
   try {
     const out = await handleUpdate(update);
-    return res.status(200).json({ ok: true, ...out });
+    const kvErr = kvLastError();
+    return res.status(200).json({ ok: true, ...out, ...(kvErr ? { kv_error: kvErr } : {}) });
   } catch (e) {
     /* 텔레그램이 같은 업데이트를 무한 재시도하지 않도록 200 으로 답합니다. */
     return res.status(200).json({ ok: false, error: String((e && e.message) || e).slice(0, 200) });
