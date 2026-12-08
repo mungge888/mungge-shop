@@ -1662,6 +1662,28 @@ async function stats() {
   return { users: users.length, wallets, perUser, kv_error: lastKvError || '' };
 }
 
+/* 회원 한 명의 저장 데이터를 모두 지웁니다 (본인 요청 시 / 점검용 정리). */
+async function forgetUser(cid) {
+  const id = String(cid);
+  const keys = [K.user(id), K.wallets(id), K.ui(id), K.pending(id), K.calc(id)];
+  let cursor = '0';
+  const prefix = `usdt:watch:${id}:`;
+  for (let i = 0; i < 20; i++) {
+    const res = await kv(['SCAN', cursor, 'MATCH', prefix + '*', 'COUNT', '100']);
+    if (!Array.isArray(res)) break;
+    cursor = String(res[0]);
+    for (const k of res[1] || []) keys.push(k);
+    if (cursor === '0') break;
+  }
+  let removed = 0;
+  for (const k of keys) {
+    const n = await kv(['DEL', k]);
+    if (Number(n) > 0) removed += 1;
+  }
+  await kv(['SREM', K.users, id]);
+  return { chat: id, removed };
+}
+
 /* 시세 조회 점검 — 봇이 실제로 보여 줄 시세 화면을 그대로 돌려줍니다. */
 async function quoteProbe() {
   const q = await getQuote(true);
@@ -1712,6 +1734,7 @@ module.exports = {
   stats,
   kvProbe,
   quoteProbe,
+  forgetUser,
   kvLastError,
   WEBHOOK_SECRET,
   POLL_SECRET,
