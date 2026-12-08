@@ -118,57 +118,84 @@
   }
   .clear.show{display:block}
 
-  .pills{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 12px;scroll-snap-type:x proximity}
+  /* ══ 3단 필터 ══
+     1단 .ships  : 📢 공지 · 전체 · 🇰🇷 국내배송 · ✈️ 해외배송  (가장 큰 탭, 금색 채움)
+     2단 .pills  : 카테고리 (중간 크기, 금색 톤)
+     3단 .brandbar: 브랜드 (작은 외곽선 칩) */
+
+  /* ── 1단 : 배송 구분 ── */
+  .ships{
+    display:flex;gap:6px;overflow-x:auto;padding:2px 14px 9px;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .ships::-webkit-scrollbar,.pills::-webkit-scrollbar,.brandbar::-webkit-scrollbar{display:none;height:0}
+  .ships[hidden]{display:none!important}
+  .schip{
+    flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:9px 12px;border-radius:12px;
+    border:1px solid rgba(255,255,255,.11);background:#12161E;color:#C6CCD8;
+    font-size:13.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
+    transition:background .18s,border-color .18s,color .18s,box-shadow .18s;
+  }
+  .schip .em{font-size:14px;line-height:1;letter-spacing:0}
+  .schip.on{
+    background:linear-gradient(180deg,#F6DE9E 0%,#E0B65C 100%);border-color:transparent;color:#1C1505;
+    box-shadow:0 6px 16px rgba(232,192,96,.18), inset 0 1px 0 rgba(255,255,255,.40);
+  }
+  .schip[data-ship="kr"].on{
+    background:linear-gradient(180deg,#8FF0CB 0%,#2FC392 100%);color:#06231A;
+    box-shadow:0 6px 16px rgba(52,211,153,.16), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .schip[data-ship="ov"].on{
+    background:linear-gradient(180deg,#B9D3FF 0%,#6D9BEA 100%);color:#081428;
+    box-shadow:0 6px 16px rgba(120,170,255,.18), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .schip[data-ship="notice"].on{background:#232936;border-color:rgba(232,192,96,.50);color:#F6DE9E;box-shadow:none}
+
+  /* ── 2단 : 카테고리 ── */
+  .pills{display:flex;gap:6px;overflow-x:auto;padding:0 14px 9px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .pills[hidden]{display:none!important}
   .pill{
     flex:0 0 auto;display:flex;align-items:center;gap:5px;
-    padding:9px 15px;border-radius:999px;border:1px solid var(--line);
-    background:#11151D;color:#C4CAD6;font-size:13.5px;font-weight:600;letter-spacing:-.02em;
-    transition:all .18s ease; white-space:nowrap;
+    padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.08);
+    background:rgba(255,255,255,.02);color:#B9C0CE;font-size:12.5px;font-weight:700;letter-spacing:-.02em;
+    transition:all .16s ease; white-space:nowrap;
   }
-  .pill .n{font-size:11px;font-weight:700;color:#6F7788}
-  .pill.on{
-    background:linear-gradient(180deg,#F4D98D 0%, #E0B65C 100%);
-    border-color:transparent;color:#1C1505;
-    box-shadow:0 8px 20px rgba(232,192,96,.22), inset 0 1px 0 rgba(255,255,255,.45);
-  }
-  .pill.on .n{color:rgba(28,21,5,.55)}
+  .pill .n{font-size:10.5px;font-weight:700;color:#6F7788}
+  .pill.zero{opacity:.42}
+  .pill.on{background:rgba(232,192,96,.15);border-color:rgba(232,192,96,.55);color:#F6DE9E}
+  .pill.on .n{color:rgba(246,222,158,.75)}
 
-  /* ── 브랜드 서브 필터 (시계 탭 전용) ── */
+  /* ── 3단 : 브랜드 ── */
   .brandbar{
-    display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;
-    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+    display:flex;gap:5px;overflow-x:auto;padding:0 14px 10px;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;
     animation:brandIn .22s ease both;
   }
   .brandbar[hidden]{display:none!important}
-  @keyframes brandIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  @keyframes brandIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
   .bchip{
     flex:0 0 auto;display:flex;align-items:center;gap:4px;
-    padding:6px 12px;border-radius:999px;border:1px solid rgba(232,192,96,.18);
-    background:rgba(255,255,255,.03);color:#AEB6C4;font-size:12px;font-weight:600;
+    padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.09);
+    background:rgba(255,255,255,.025);color:#A6AEBD;font-size:11.5px;font-weight:600;
     letter-spacing:-.01em;white-space:nowrap;transition:all .16s ease;
   }
-  .bchip .bn{font-size:10.5px;font-weight:700;color:#6F7788}
+  .bchip .bn{font-size:10px;font-weight:700;color:#666E7E}
   .bchip.on{
-    background:rgba(232,192,96,.16);border-color:rgba(232,192,96,.62);color:#F6DE9E;
-    box-shadow:0 0 0 1px rgba(232,192,96,.12) inset;
+    background:rgba(232,192,96,.15);border-color:rgba(232,192,96,.60);color:#F6DE9E;
+    box-shadow:0 0 0 1px rgba(232,192,96,.10) inset;
   }
   .bchip.on .bn{color:rgba(246,222,158,.72)}
 
-  /* ── 배송 구분 필터 (국내 / 해외) ── */
-  .ships{display:flex;gap:7px;overflow-x:auto;padding:0 14px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-  .ships[hidden]{display:none!important}
-  .schip{
-    flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:7px 13px;border-radius:999px;
-    border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.03);color:#AEB6C4;
-    font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;transition:all .16s ease;
+  /* 작은 폰(360px 이하)에서도 1단 네 칩이 잘리지 않고 한 줄에 들어가게 */
+  @media (max-width:380px){
+    .ships{gap:5px}
+    .schip{padding:8px 9px;font-size:12.5px;border-radius:11px}
+    .schip .em{font-size:13px}
   }
-  .schip .n{font-size:10.5px;font-weight:700;color:#6F7788}
-  .schip.on{background:rgba(232,192,96,.16);border-color:rgba(232,192,96,.62);color:#F6DE9E}
-  .schip.on .n{color:rgba(246,222,158,.72)}
-  .schip[data-ship="kr"].on{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.55);color:#7EE7BE}
-  .schip[data-ship="kr"].on .n{color:rgba(126,231,190,.72)}
-  .schip[data-ship="ov"].on{background:rgba(120,170,255,.14);border-color:rgba(120,170,255,.5);color:#A8C8FF}
-  .schip[data-ship="ov"].on .n{color:rgba(168,200,255,.72)}
+  @media (max-width:340px){
+    .ships{gap:4px}
+    .schip{padding:7px 8px;font-size:12px}
+  }
 
   /* ── 안내 스트립 ── */
   .samplebar{
@@ -568,8 +595,8 @@
         <button class="clear" id="clearBtn" type="button" aria-label="검색어 지우기">✕</button>
       </label>
     </div>
-    <nav class="pills" id="pills" aria-label="카테고리"></nav>
     <nav class="ships" id="ships" aria-label="배송 구분"></nav>
+    <nav class="pills" id="pills" aria-label="카테고리"></nav>
     <nav class="brandbar" id="brandbar" aria-label="브랜드 필터" hidden></nav>
   </div>
 
@@ -730,7 +757,6 @@ const PRODUCTS = [];
    ③ 카테고리 탭
    ================================================================ */
 const CATEGORIES = [
-  { key:'notice', label:'공지·안내' },
   { key:'all',    label:'전체' },
   { key:'outer',  label:'패딩·아우터' },
   { key:'top',    label:'상의·니트' },
@@ -739,6 +765,14 @@ const CATEGORIES = [
   { key:'bag',    label:'가방·지갑' },
   { key:'watch',  label:'시계' },
   { key:'acc',    label:'악세사리' }
+];
+
+/* 1단 큰 탭 : 배송 구분 + 공지 */
+const SHIPS = [
+  { key:'notice', label:'공지',      em:'📢' },
+  { key:'all',    label:'전체',       em:'' },
+  { key:'kr',     label:'국내배송',   em:'🇰🇷' },
+  { key:'ov',     label:'해외배송',   em:'✈️' }
 ];
 
 /* ══════════════════════════════════════════════════════════════════
@@ -848,63 +882,71 @@ let curShip = 'all';
 let curQuery = '';
 let sheetData = { product:null, size:'', color:null, pay:'USDT' };
 
-/* — 카테고리 pill 렌더 — */
-function countOf(key){
-  return key === 'all' ? PRODUCTS.length : PRODUCTS.filter(p => p.cat === key).length;
-}
-function buildPills(){
-  pillsEl.innerHTML = CATEGORIES.map(c => {
-    const n = c.key === 'notice' ? '' : `<span class="n">${countOf(c.key)}</span>`;
-    return `<button class="pill${c.key===curCat?' on':''}" type="button" role="tab"
-              aria-selected="${c.key===curCat}" data-cat="${c.key}">${c.label}${n}</button>`;
-  }).join('');
-}
-buildPills();
-
-/* — 시계 브랜드 서브 필터 (상품 데이터에서 자동 구성) — */
-let BRANDS = [];
-function brandList(){
-  const m = new Map();
-  PRODUCTS.filter(p => p.cat === 'watch' && p.line && inShip(p)).forEach(p => m.set(p.line, (m.get(p.line) || 0) + 1));
-  return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko')).map(([b]) => b);
-}
-
-function inShip(p){
-  return curShip === 'all' || (p.ship === 'kr' ? 'kr' : 'ov') === curShip;
-}
-function brandCountOf(b){
-  return PRODUCTS.filter(p => p.cat === 'watch' && p.line === b && inShip(p)).length;
-}
-function buildBrandBar(){
-  if (!brandbarEl) return;
-  BRANDS = brandList();
-  const all = PRODUCTS.filter(p => p.cat === 'watch' && inShip(p)).length;
-  const items = [{ key:'all', label:'전체', n:all }]
-    .concat(BRANDS.map(b => ({ key:b, label:b, n:brandCountOf(b) })));
-  brandbarEl.innerHTML = items.map(c => `<button class="bchip${c.key===curBrand?' on':''}" type="button"
-      role="tab" aria-selected="${c.key===curBrand}" data-brand="${c.key}">${c.label}<span class="bn">${c.n}</span></button>`).join('');
-  brandbarEl.hidden = curCat !== 'watch';
-}
-buildBrandBar();
-
-/* — 배송 구분 필터 — */
+/* — 공통: 배송 / 카테고리 판별 — */
 const SHIP_LABEL = { kr:'🇰🇷 국내배송', ov:'✈️ 해외배송' };
 const shipKey = p => p.ship === 'kr' ? 'kr' : 'ov';
 const shipLabel = p => SHIP_LABEL[shipKey(p)];
+function inShip(p){
+  return curShip === 'all' || shipKey(p) === curShip;
+}
+function inCat(p){
+  return curCat === 'all' || p.cat === curCat;
+}
+
+/* — 1단 : 배송 구분 (📢 공지 / 전체 / 🇰🇷 국내배송 / ✈️ 해외배송) — */
 function buildShips(){
   if (!shipsEl) return;
-  const base = PRODUCTS.filter(p => curCat === 'all' || p.cat === curCat);
-  const n = { all: base.length, kr: base.filter(p => shipKey(p) === 'kr').length, ov: base.filter(p => shipKey(p) === 'ov').length };
-  const items = [
-    { key:'all', label:'배송 전체', n:n.all },
-    { key:'kr',  label:'🇰🇷 국내배송', n:n.kr },
-    { key:'ov',  label:'✈️ 해외배송', n:n.ov }
-  ];
-  shipsEl.innerHTML = items.map(c => `<button class="schip${c.key===curShip?' on':''}" type="button"
-      role="tab" aria-selected="${c.key===curShip}" data-ship="${c.key}">${c.label}<span class="n">${c.n}</span></button>`).join('');
-  shipsEl.hidden = curCat === 'notice';
+  const on = curCat === 'notice' ? 'notice' : curShip;
+  const keep = shipsEl.scrollLeft;
+  shipsEl.innerHTML = SHIPS.map(s => `<button class="schip${s.key===on?' on':''}" type="button"
+      role="tab" aria-selected="${s.key===on}" data-ship="${s.key}">${s.em ? `<span class="em">${s.em}</span>` : ''}${s.label}</button>`).join('');
+  shipsEl.scrollLeft = keep;
 }
 buildShips();
+
+/* — 2단 : 카테고리 (선택한 배송 기준 수량) — */
+function countOf(key){
+  const list = PRODUCTS.filter(inShip);
+  return key === 'all' ? list.length : list.filter(p => p.cat === key).length;
+}
+function buildPills(){
+  const keep = pillsEl.scrollLeft;
+  pillsEl.hidden = curCat === 'notice';
+  pillsEl.innerHTML = CATEGORIES.map(c => {
+    const n = countOf(c.key);
+    return `<button class="pill${c.key===curCat?' on':''}${n?'':' zero'}" type="button" role="tab"
+              aria-selected="${c.key===curCat}" data-cat="${c.key}">${c.label}<span class="n">${n}</span></button>`;
+  }).join('');
+  pillsEl.scrollLeft = keep;
+}
+buildPills();
+
+/* — 3단 : 브랜드 (선택한 배송 + 카테고리 기준) — */
+let BRANDS = [];
+function brandList(){
+  const m = new Map();
+  PRODUCTS.filter(p => p.line && inCat(p) && inShip(p))
+    .forEach(p => m.set(p.line, (m.get(p.line) || 0) + 1));
+  return [...m.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'))
+    .map(([b, n]) => ({ b, n }));
+}
+function buildBrandBar(){
+  if (!brandbarEl) return;
+  const rows = brandList();
+  BRANDS = rows.map(r => r.b);
+  const total = PRODUCTS.filter(p => inCat(p) && inShip(p)).length;
+  const show = curCat !== 'notice' && rows.length >= 2;
+  brandbarEl.hidden = !show;
+  if (!show){ brandbarEl.innerHTML = ''; return; }
+  const keep = brandbarEl.scrollLeft;
+  const items = [{ key:'all', label:'전체 브랜드', n: total }]
+    .concat(rows.map(r => ({ key: r.b, label: r.b, n: r.n })));
+  brandbarEl.innerHTML = items.map(c => `<button class="bchip${c.key===curBrand?' on':''}" type="button"
+      role="tab" aria-selected="${c.key===curBrand}" data-brand="${c.key}">${c.label}<span class="bn">${c.n}</span></button>`).join('');
+  brandbarEl.scrollLeft = keep;
+}
+buildBrandBar();
 
 /* — 검색어 정규화 — */
 const norm = s => (s || '').toLowerCase().replace(/\s+/g, '');
@@ -968,12 +1010,13 @@ let productsLoaded = false;
 function render(){
   const q = norm(curQuery);
   const isNotice = curCat === 'notice';
-  const brandOn = curCat === 'watch' && curBrand !== 'all';
-  const list = isNotice ? [] : PRODUCTS.filter(p => (curCat === 'all' || p.cat === curCat)
-    && inShip(p) && (!brandOn || p.line === curBrand) && matches(p, q));
+  const brandOn = curBrand !== 'all';
+  const list = isNotice ? [] : PRODUCTS.filter(p => inCat(p) && inShip(p)
+    && (!brandOn || p.line === curBrand) && matches(p, q));
   buildShips();
+  buildPills();
   buildBrandBar();
-  const useReady = !isNotice && !q && productsLoaded && curShip === 'all'
+  const useReady = !isNotice && !q && productsLoaded && !brandOn
     && (PRODUCTS.length === 0 || (curCat !== 'all' && list.length === 0));
   const readyCats = useReady
     ? CATEGORIES.filter(c => c.key !== 'notice' && c.key !== 'all' && (curCat === 'all' || c.key === curCat))
@@ -986,8 +1029,8 @@ function render(){
   metaEl.hidden = isNotice;
   emptyEl.hidden = isNotice || !productsLoaded || list.length > 0 || readyCats.length > 0;
   if (!emptyEl.hidden){
-    emptyEl.innerHTML = (q || curShip !== 'all')
-      ? '<div style="font-size:30px;margin-bottom:6px">🔍</div><b>조건에 맞는 상품이 없습니다</b><p>다른 카테고리나 배송 구분을 선택하거나<br>@mungge888로 문의해 주세요.</p>'
+    emptyEl.innerHTML = (q || curShip !== 'all' || brandOn)
+      ? '<div style="font-size:30px;margin-bottom:6px">🔍</div><b>조건에 맞는 상품이 없습니다</b><p>다른 카테고리·브랜드·배송 구분을 선택하거나<br>@mungge888로 문의해 주세요.</p>'
       : '<div style="font-size:30px;margin-bottom:6px">🛍️</div><b>상품 준비 중입니다</b><p>신상 업데이트 중입니다.<br>찾으시는 상품이 있으시면 @mungge888로 바로 문의해 주세요.</p>';
   }
   searchWrap.style.display = isNotice ? 'none' : '';
@@ -1012,7 +1055,6 @@ function render(){
   });
 
   if (brandbarEl){
-    brandbarEl.hidden = isNotice || curCat !== 'watch';
     brandbarEl.querySelectorAll('.bchip').forEach(b => {
       const on = b.dataset.brand === curBrand;
       b.classList.toggle('on', on);
@@ -1021,35 +1063,54 @@ function render(){
   }
 }
 
-/* — 탭 클릭 — */
+/* — 선택한 칩이 줄 왼쪽에 오도록 정렬 (잘린 칩이 남지 않게) — */
+function alignRow(rowEl){
+  if (!rowEl) return;
+  const on = rowEl.querySelector('.on');
+  if (!on) return;
+  const left = on.getBoundingClientRect().left - rowEl.getBoundingClientRect().left + rowEl.scrollLeft - 14;
+  rowEl.scrollLeft = Math.max(0, left);
+}
+
+/* — 2단: 카테고리 탭 — */
 pillsEl.addEventListener('click', e => {
   const btn = e.target.closest('.pill');
   if (!btn) return;
   curCat = btn.dataset.cat;
   curBrand = 'all';
+  btn.blur();
   haptic('light');
   render();
+  requestAnimationFrame(() => alignRow(pillsEl));
   if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-/* — 배송 구분 칩 클릭 — */
+/* — 1단: 배송 구분 칩 (공지 포함) — */
 if (shipsEl) shipsEl.addEventListener('click', e => {
   const btn = e.target.closest('.schip');
   if (!btn) return;
-  curShip = btn.dataset.ship;
+  const key = btn.dataset.ship;
+  if (key === 'notice'){
+    curCat = 'notice';
+  } else {
+    curShip = key;
+    if (curCat === 'notice') curCat = 'all';
+  }
   curBrand = 'all';
   haptic('light');
   render();
   if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-/* — 브랜드 칩 클릭 (시계 탭) — */
+/* — 3단: 브랜드 칩 — */
 if (brandbarEl) brandbarEl.addEventListener('click', e => {
   const btn = e.target.closest('.bchip');
   if (!btn) return;
   curBrand = btn.dataset.brand;
+  btn.blur();
   haptic('light');
   render();
+  requestAnimationFrame(() => alignRow(brandbarEl));
   if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
