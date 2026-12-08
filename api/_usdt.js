@@ -89,33 +89,12 @@ async function kv(args) {
 }
 
 async function kvPipe(cmds) {
+  /* Upstash REST 파이프라인(배열 전송)을 이 인스턴스가 거부해서
+   * 명령을 하나씩 보내고 결과를 순서대로 모읍니다. (명령 수가 적어 비용 차이 없음) */
   if (!kvReady() || !Array.isArray(cmds) || !cmds.length) return null;
-  try {
-    const r = await fetch(KV_URL, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${KV_TOKEN}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(cmds)
-    });
-    const text = await r.text();
-    let j = null;
-    try {
-      j = JSON.parse(text);
-    } catch (e) {
-      lastKvError = `pipe HTTP ${r.status} non-json: ${text.slice(0, 120)}`;
-      return null;
-    }
-    if (Array.isArray(j)) {
-      const bad = j.find((x) => x && x.error);
-      if (bad) lastKvError = `pipe ${String(bad.error).slice(0, 120)}`;
-      return j.map((x) => (x && x.result !== undefined ? x.result : null));
-    }
-    if (j && Array.isArray(j.result)) return j.result;
-    if (j && j.error) lastKvError = `pipe HTTP ${r.status} ${String(j.error).slice(0, 120)}`;
-    return null;
-  } catch (e) {
-    lastKvError = String((e && e.message) || e).slice(0, 160);
-    return null;
-  }
+  const out = [];
+  for (const cmd of cmds) out.push(await kv(cmd));
+  return out;
 }
 
 async function tg(method, body) {
