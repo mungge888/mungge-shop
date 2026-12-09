@@ -2,7 +2,7 @@ const BOT_TOKEN = process.env.BOT_TOKEN;
 const ADMIN_ID = process.env.ADMIN_ID || '8238353945';
 const KV_URL = process.env.KV_REST_API_URL;
 const KV_TOKEN = process.env.KV_REST_API_TOKEN;
-const SHOP_URL = 'https://mungge888.github.io/mungge-shop/?v=31';
+const SHOP_URL = 'https://mungge888.github.io/mungge-shop/?v=32';
 const { recordBotUse, getStats } = require('./_stats');
 const agencyInquiry = require('./_agency');
 
