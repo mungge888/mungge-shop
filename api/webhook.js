@@ -5,6 +5,7 @@ const KV_TOKEN = process.env.KV_REST_API_TOKEN;
 const SHOP_URL = 'https://mungge888.github.io/mungge-shop/?v=33';
 const { recordBotUse, getStats } = require('./_stats');
 const agencyInquiry = require('./_agency');
+const baccarat = require('./_baccarat_bot');
 
 const SHOP_BTN = {
     text: '멍게샵 쇼핑몰 바로가기',
@@ -41,6 +42,13 @@ async function kv(args) {
 }
 
 module.exports = async (req, res) => {
+    /* 「멍게의 바카라」 미니앱 봇(@mungge365_bot) + 실시간 랭킹 API
+       vercel.json rewrite: /api/baccarat-webhook → /api/webhook?__baccarat=1
+                            /api/baccarat-rank    → /api/webhook?__rank=1
+       (Hobby 12개 함수 한도 때문에 새 함수 파일을 만들지 않고 여기서 위임합니다) */
+    if (req.query && req.query.__baccarat) return baccarat.webhook(req, res);
+    if (req.query && req.query.__rank) return baccarat.rank(req, res);
+
     /* 구축 대행 랜딩 상담 신청 — vercel.json rewrite: /api/agency-inquiry → /api/webhook?__agency=1
        (rewrite가 query를 못 실어도 본문 모양으로 한 번 더 판별) */
     if (req.query && req.query.__agency) return agencyInquiry(req, res);

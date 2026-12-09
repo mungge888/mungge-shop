@@ -3,6 +3,14 @@
     {
       "source": "/api/agency-inquiry",
       "destination": "/api/webhook?__agency=1"
+    },
+    {
+      "source": "/api/baccarat-webhook",
+      "destination": "/api/webhook?__baccarat=1"
+    },
+    {
+      "source": "/api/baccarat-rank",
+      "destination": "/api/webhook?__rank=1"
     }
   ]
 }
