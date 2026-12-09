@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B1F3A">
+<title>김하늘모바일 · 광주 휴대폰 도매 · 정직한 개통 상담</title>
+<meta name="description" content="광주 휴대폰 도매 김하늘모바일. 제휴카드 강요·불필요한 부가서비스·기존폰 반납 조건 없이 조건 그대로 최저가로 안내합니다. 아이폰·갤럭시 특가 상담, 인터넷·TV 결합 지원, 중고폰 당일 최고가 매입.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="김하늘모바일 · 광주 휴대폰 도매">
+<meta property="og:description" content="광주 휴대폰, 거품 빼고 정직하게. 제휴카드·부가서비스·반납 조건 없이 최저가만 안내합니다.">
+<meta property="og:url" content="https://mungge-shop.vercel.app/haneul/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+  :root{
+    --navy:#0B1F3A;
+    --navy-2:#122B4E;
+    --navy-3:#1A3760;
+    --ink:#0E1C31;
+    --sub:#54657D;
+    --muted:#8A98AC;
+    --line:#E4EAF2;
+    --line-2:#EFF3F8;
+    --bg:#FFFFFF;
+    --soft:#F6F8FB;
+    --soft-2:#FBFCFE;
+    --orange:#F97316;
+    --orange-2:#EA580C;
+    --orange-soft:#FFF4EA;
+    --orange-line:#FFD9BC;
+    --green:#0E9F6E;
+    --r:22px;
+    --r-sm:14px;
+    --maxw:1120px;
+    --sans:'Pretendard Variable',Pretendard,'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    --shadow:0 24px 60px -38px rgba(11,31,58,.42);
+    --shadow-sm:0 8px 24px -14px rgba(11,31,58,.28);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:82px; -webkit-text-size-adjust:100%; overflow-x:clip}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
+    font-size:16px; line-height:1.62; letter-spacing:-.014em; font-weight:400;
+    -webkit-font-smoothing:antialiased; word-break:keep-all; overflow-wrap:break-word;
+    overflow-x:clip;
+  }
+  img,svg{display:block; max-width:100%}
+  a{color:inherit; text-decoration:none}
+  button,input,select,textarea{font-family:inherit; font-size:inherit; color:inherit; letter-spacing:inherit}
+  button{cursor:pointer; border:0; background:none; padding:0}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--orange); outline-offset:2px}
+  ::selection{background:rgba(249,115,22,.2)}
+  .wrap{width:100%; max-width:var(--maxw); margin:0 auto; padding:0 24px}
+  .num{font-variant-numeric:tabular-nums}
+  .sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+
+  /* ───────── 상단 안내 / 헤더 ───────── */
+  .topbar{background:var(--navy); color:#B9C7DA; font-size:12.5px; letter-spacing:-.01em}
+  .topbar .wrap{display:flex; align-items:center; justify-content:space-between; gap:16px; height:36px}
+  .topbar b{color:#fff; font-weight:700}
+  .topbar a{color:#fff; font-weight:700; display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
+  .topbar .t-mid{white-space:nowrap}
+  .topbar .dot{width:5px; height:5px; border-radius:50%; background:var(--orange); display:inline-block}
+
+  .hd{
+    position:sticky; top:0; z-index:60; background:rgba(255,255,255,.92);
+    backdrop-filter:saturate(180%) blur(14px); -webkit-backdrop-filter:saturate(180%) blur(14px);
+    border-bottom:1px solid var(--line-2);
+  }
+  .hd .wrap{display:flex; align-items:center; gap:28px; height:70px}
+  .brand{display:flex; align-items:center; gap:10px; flex:0 0 auto}
+  .brand-mark{
+    width:34px; height:34px; border-radius:10px; background:linear-gradient(140deg,var(--navy) 0%,var(--navy-3) 62%,#1f4477 100%);
+    display:grid; place-items:center; box-shadow:0 6px 14px -8px rgba(11,31,58,.7); flex:0 0 auto;
+  }
+  .brand-mark svg{width:18px; height:18px}
+  .brand-txt{display:flex; flex-direction:column; line-height:1.16}
+  .brand-txt b{font-size:16.5px; font-weight:800; letter-spacing:-.03em; color:var(--navy)}
+  .brand-txt b i{font-style:normal; color:var(--orange)}
+  .brand-txt span{font-size:10.5px; font-weight:600; color:var(--muted); letter-spacing:.02em}
+  .nav{display:flex; align-items:center; gap:26px; margin-left:auto}
+  .nav a{font-size:14.5px; font-weight:600; color:var(--sub); letter-spacing:-.02em}
+  .nav a:hover{color:var(--navy)}
+  .hd-cta{display:flex; align-items:center; gap:10px; margin-left:6px}
+  .hd-cta .btn .s{display:none}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    height:46px; padding:0 22px; border-radius:12px; font-weight:700; font-size:15px;
+    letter-spacing:-.02em; white-space:nowrap; transition:transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease;
+  }
+  .btn svg{width:17px; height:17px; flex:0 0 auto}
+  .btn.primary{background:linear-gradient(180deg,#FB8A35,var(--orange-2)); color:#fff; box-shadow:0 12px 24px -14px rgba(234,88,12,.9)}
+  .btn.primary:hover{transform:translateY(-1px); box-shadow:0 16px 28px -14px rgba(234,88,12,.95)}
+  .btn.ghost{background:#fff; color:var(--navy); border:1.5px solid var(--line)}
+  .btn.ghost:hover{border-color:#C9D4E3; background:#FBFCFE}
+  .btn.sm{height:40px; padding:0 16px; font-size:13.5px; border-radius:10px}
+  .btn.block{width:100%}
+
+  /* ───────── 히어로 ───────── */
+  .hero{
+    position:relative; overflow:hidden; color:#fff;
+    background:
+      radial-gradient(900px 480px at 78% -6%, rgba(249,115,22,.30), rgba(249,115,22,0) 62%),
+      radial-gradient(760px 420px at 6% 108%, rgba(37,99,235,.24), rgba(37,99,235,0) 60%),
+      linear-gradient(160deg,#081729 0%, var(--navy) 46%, #0E2747 100%);
+  }
+  .hero::after{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size:64px 64px; mask-image:radial-gradient(78% 70% at 50% 30%, #000 30%, transparent 100%);
+    -webkit-mask-image:radial-gradient(78% 70% at 50% 30%, #000 30%, transparent 100%);
+  }
+  .hero .wrap{position:relative; z-index:1}
+  .hero-in{display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); gap:52px; align-items:center; padding:78px 0 76px}
+  .eyebrow{display:inline-flex; align-items:center; gap:9px; font-size:12.5px; font-weight:700; letter-spacing:.06em; color:#FFB27A; margin:0 0 18px; text-transform:uppercase}
+  .eyebrow::before{content:''; width:22px; height:2px; background:var(--orange); border-radius:2px}
+  .hero h1{
+    margin:0 0 20px; font-size:clamp(33px,4.6vw,56px); line-height:1.18; font-weight:800; letter-spacing:-.045em;
+  }
+  .hero h1 em{font-style:normal; color:#FF8A3D; display:block}
+  .hero-sub{margin:0 0 30px; font-size:clamp(15px,1.35vw,17.5px); line-height:1.68; color:#C6D3E4; font-weight:400; max-width:30em}
+  .hero-sub b{color:#fff; font-weight:700}
+  .hero-cta{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:34px}
+  .hero-cta .btn{height:52px; padding:0 24px; font-size:15.5px; border-radius:13px}
+  .hero-cta .line{
+    background:rgba(255,255,255,.06); color:#fff; border:1.5px solid rgba(255,255,255,.26); backdrop-filter:blur(6px);
+  }
+  .hero-cta .line:hover{background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.4)}
+  .hero-notes{display:flex; flex-wrap:wrap; align-items:center; gap:10px 22px; font-size:13px; color:#9FB0C6; font-weight:600}
+  .hero-notes span{display:inline-flex; align-items:center; gap:7px}
+  .hero-notes svg{width:15px; height:15px; color:#FFB27A; flex:0 0 auto}
+
+  /* 히어로 목업 */
+  .mock{position:relative; display:flex; justify-content:center; padding:10px 0}
+  .mock::before{
+    content:''; position:absolute; width:340px; height:340px; left:50%; top:50%; transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(249,115,22,.28), rgba(249,115,22,0) 68%); filter:blur(6px);
+  }
+  .phone{
+    position:relative; width:298px; border-radius:42px; padding:11px;
+    background:linear-gradient(165deg,#25405f,#101f33 55%,#25405f);
+    box-shadow:0 40px 80px -34px rgba(0,0,0,.75), inset 0 0 0 1px rgba(255,255,255,.13);
+  }
+  .screen{background:#F7F9FC; border-radius:32px; overflow:hidden; height:432px; display:flex; flex-direction:column}
+  .scr-top{background:#fff; border-bottom:1px solid var(--line-2); padding:12px 14px 10px; display:flex; align-items:center; gap:9px}
+  .scr-av{width:27px; height:27px; border-radius:9px; background:linear-gradient(140deg,var(--navy),#1f4477); display:grid; place-items:center; flex:0 0 auto}
+  .scr-av svg{width:14px; height:14px}
+  .scr-id{display:flex; flex-direction:column; line-height:1.2; min-width:0}
+  .scr-id b{font-size:11.5px; font-weight:800; color:var(--navy); letter-spacing:-.02em}
+  .scr-id span{font-size:9px; color:var(--muted); font-weight:600}
+  .scr-on{margin-left:auto; font-size:9px; font-weight:800; color:var(--green); background:#E8F8F2; padding:3px 7px; border-radius:99px; white-space:nowrap}
+  .chat{flex:1; padding:13px 12px; display:flex; flex-direction:column; gap:9px; overflow:hidden}
+  .day{align-self:center; font-size:9.5px; color:var(--muted); font-weight:600; background:#EDF1F7; padding:3px 10px; border-radius:99px}
+  .bub{max-width:88%; background:#fff; border:1px solid var(--line-2); border-radius:4px 14px 14px 14px; padding:9px 11px; font-size:11.5px; line-height:1.52; color:var(--ink); box-shadow:0 4px 10px -8px rgba(11,31,58,.4)}
+  .bub.mine{align-self:flex-end; background:#FFF1E4; border-color:#FFE0C6; border-radius:14px 4px 14px 14px; color:#7C3A0B; font-weight:600}
+  .bub b{color:var(--navy); font-weight:800}
+  .bub .k{display:block; margin-top:4px; font-size:10px; color:var(--muted); font-weight:600}
+  .bub.out{background:var(--navy); color:#DDE7F3; border-color:var(--navy); border-radius:14px 14px 14px 4px}
+  .bub.out b{color:#fff}
+  .bub.out .k{color:#9FB0C6}
+  .chat .tick{font-size:9px; color:var(--muted); align-self:flex-end; margin:-4px 4px 0 0}
+  .scr-foot{background:#fff; border-top:1px solid var(--line-2); padding:9px 12px; display:flex; align-items:center; gap:7px}
+  .scr-foot .inp-f{flex:1; height:28px; border-radius:99px; background:#F2F5F9; display:flex; align-items:center; padding:0 10px; font-size:9.5px; color:#A6B2C3; font-weight:600}
+  .scr-foot .send{width:28px; height:28px; border-radius:50%; background:var(--orange); display:grid; place-items:center; flex:0 0 auto}
+  .scr-foot .send svg{width:13px; height:13px}
+  .mock-tag{
+    position:absolute; right:-28px; bottom:58px; background:#fff; color:var(--navy); border-radius:12px;
+    padding:9px 13px; font-size:11.5px; font-weight:800; letter-spacing:-.02em; box-shadow:0 16px 30px -18px rgba(0,0,0,.6);
+    display:flex; align-items:center; gap:7px;
+  }
+  .mock-tag i{width:7px; height:7px; border-radius:50%; background:var(--orange); display:inline-block; box-shadow:0 0 0 3px rgba(249,115,22,.2)}
+  .mock-tag.top{top:6px; right:-34px; bottom:auto; background:var(--orange); color:#fff}
+  .mock-tag.top i{background:#fff; box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+
+  /* ───────── 공통 섹션 ───────── */
+  .sec{padding:84px 0}
+  .sec.soft{background:var(--soft); border-top:1px solid var(--line-2); border-bottom:1px solid var(--line-2)}
+  .sec-head{margin-bottom:40px}
+  .sec-head .eyebrow{color:var(--orange-2); margin-bottom:12px}
+  .sec-head .eyebrow::before{background:var(--orange)}
+  .sec-head h2{margin:0 0 12px; font-size:clamp(25px,3vw,36px); line-height:1.28; font-weight:800; letter-spacing:-.04em; color:var(--navy)}
+  .sec-head p{margin:0; font-size:15.5px; color:var(--sub); max-width:46em}
+
+  /* 3무 약속 */
+  .promise{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
+  .pcard{
+    background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:26px 24px 24px;
+    box-shadow:var(--shadow-sm); position:relative; overflow:hidden;
+  }
+  .pcard::after{content:''; position:absolute; left:0; top:0; width:100%; height:3px; background:linear-gradient(90deg,var(--orange),#FFB27A)}
+  .pcard .ic{
+    width:44px; height:44px; border-radius:13px; background:var(--orange-soft); color:var(--orange-2);
+    display:grid; place-items:center; margin-bottom:16px;
+  }
+  .pcard .ic svg{width:22px; height:22px}
+  .pcard h3{margin:0 0 8px; font-size:17.5px; font-weight:800; letter-spacing:-.03em; color:var(--navy)}
+  .pcard p{margin:0; font-size:13.8px; color:var(--sub); line-height:1.6}
+  .pcard .no{position:absolute; right:18px; top:14px; font-size:12px; font-weight:800; color:#E3E9F1; letter-spacing:.04em}
+
+  /* 인기 기종 */
+  .dev-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:34px}
+  .dev{
+    background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:22px 20px 20px; text-align:left;
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; display:flex; flex-direction:column; min-width:0;
+  }
+  .dev:hover{transform:translateY(-3px); border-color:#D6DEEC; box-shadow:0 22px 40px -30px rgba(11,31,58,.5)}
+  .dev .ph{width:100%; height:66px; display:grid; place-items:center; margin-bottom:12px; color:var(--navy)}
+  .dev .ph svg{height:62px; width:auto}
+  .dev b{font-size:15.5px; font-weight:800; color:var(--navy); letter-spacing:-.03em; margin-bottom:5px}
+  .dev span{font-size:12.8px; color:var(--sub); line-height:1.5; margin-bottom:14px}
+  .dev em{margin-top:auto; font-style:normal; font-size:12.5px; font-weight:800; color:var(--orange-2); display:inline-flex; align-items:center; gap:4px}
+  .dev em svg{width:13px; height:13px}
+
+  .str{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
+  .str-item{display:flex; gap:14px; align-items:flex-start; background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px 18px}
+  .str-item .si{width:38px; height:38px; border-radius:11px; background:#EEF3FA; color:var(--navy-3); display:grid; place-items:center; flex:0 0 auto}
+  .str-item .si svg{width:19px; height:19px}
+  .str-item b{display:block; font-size:14.8px; font-weight:800; color:var(--navy); letter-spacing:-.03em; margin-bottom:3px}
+  .str-item p{margin:0; font-size:12.8px; color:var(--sub); line-height:1.55}
+
+  /* 진행 절차 */
+  .steps{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; position:relative}
+  .step{background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:28px 24px; position:relative}
+  .step .n{
+    display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:50%;
+    background:var(--navy); color:#fff; font-size:14px; font-weight:800; margin-bottom:18px; letter-spacing:0;
+    box-shadow:0 10px 18px -12px rgba(11,31,58,.9);
+  }
+  .step:first-child .n{background:linear-gradient(180deg,#FB8A35,var(--orange-2)); box-shadow:0 10px 18px -12px rgba(234,88,12,.9)}
+  .step h3{margin:0 0 7px; font-size:17px; font-weight:800; color:var(--navy); letter-spacing:-.03em}
+  .step p{margin:0; font-size:13.8px; color:var(--sub); line-height:1.6}
+  .step em{position:absolute; right:20px; top:26px; font-style:normal; font-size:10.5px; font-weight:800; color:var(--muted); letter-spacing:.14em}
+  .step-arrow{display:none}
+
+  /* ───────── 문의 ───────── */
+  .inq{background:
+      radial-gradient(700px 380px at 100% 0%, rgba(249,115,22,.10), rgba(249,115,22,0) 60%),
+      linear-gradient(180deg,#F7F9FC,#FFFFFF 82%);
+    border-top:1px solid var(--line-2);
+  }
+  .inq-grid{display:grid; grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr); gap:34px; align-items:start}
+  .inq-info{position:sticky; top:96px}
+  .inq-info .eyebrow{color:var(--orange-2)}
+  .inq-info h2{margin:0 0 14px; font-size:clamp(25px,2.9vw,34px); line-height:1.28; font-weight:800; letter-spacing:-.04em; color:var(--navy)}
+  .inq-info > p{margin:0 0 24px; font-size:15px; color:var(--sub)}
+  .callbox{
+    background:var(--navy); border-radius:var(--r); padding:24px 24px 22px; color:#fff; margin-bottom:16px;
+    box-shadow:var(--shadow); position:relative; overflow:hidden;
+  }
+  .callbox::after{content:''; position:absolute; right:-40px; top:-40px; width:170px; height:170px; border-radius:50%; background:radial-gradient(circle, rgba(249,115,22,.5), rgba(249,115,22,0) 70%)}
+  .callbox span{display:block; font-size:12px; font-weight:700; color:#A9BAD0; letter-spacing:.06em; margin-bottom:6px}
+  .callbox a{display:inline-flex; align-items:center; gap:9px; font-size:clamp(22px,2.6vw,27px); font-weight:800; color:#fff; letter-spacing:.01em}
+  .callbox a svg{width:21px; height:21px; color:#FFB27A; flex:0 0 auto}
+  .callbox p{margin:8px 0 0; font-size:12.5px; color:#9FB0C6; font-weight:600}
+  .inq-list{list-style:none; margin:0; padding:0; display:grid; gap:11px}
+  .inq-list li{display:flex; gap:10px; align-items:flex-start; font-size:13.6px; color:var(--sub); line-height:1.55}
+  .inq-list svg{width:17px; height:17px; color:var(--orange-2); flex:0 0 auto; margin-top:2px}
+
+  .form-card{background:#fff; border:1px solid var(--line); border-radius:26px; padding:32px 32px 30px; box-shadow:var(--shadow)}
+  .form-top{margin-bottom:22px}
+  .form-top b{display:block; font-size:19px; font-weight:800; color:var(--navy); letter-spacing:-.035em; margin-bottom:5px}
+  .form-top p{margin:0; font-size:13.4px; color:var(--muted)}
+  .f-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 14px}
+  .fld{display:flex; flex-direction:column; gap:7px; min-width:0; margin:0; padding:0; border:0}
+  .fld.full{grid-column:1 / -1}
+  .fld > span, .fld legend{font-size:13px; font-weight:700; color:var(--navy); letter-spacing:-.02em; padding:0; margin:0}
+  .fld > span b, .fld legend b{color:var(--orange-2); font-weight:800}
+  .fld > span em{font-style:normal; color:var(--muted); font-weight:600}
+  .inp{
+    width:100%; height:48px; border-radius:12px; border:1.5px solid var(--line); background:#FBFCFE;
+    padding:0 14px; font-size:14.5px; color:var(--ink); letter-spacing:-.01em; transition:border-color .15s, background .15s, box-shadow .15s;
+  }
+  .inp::placeholder{color:#A9B5C6}
+  .inp:hover{border-color:#D3DCE9}
+  .inp:focus{outline:none; border-color:var(--orange); background:#fff; box-shadow:0 0 0 3px rgba(249,115,22,.12)}
+  textarea.inp{height:auto; min-height:96px; padding:12px 14px; line-height:1.55; resize:vertical}
+  .inp[aria-invalid="true"]{border-color:#E5484D; background:#FFF7F7}
+  .err{display:none; margin:0; font-size:12px; font-weight:600; color:#D93036}
+  .err.on{display:block}
+
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{position:relative; display:inline-flex}
+  .chip input{position:absolute; opacity:0; width:1px; height:1px; pointer-events:none}
+  .chip span{
+    display:inline-flex; align-items:center; height:40px; padding:0 15px; border-radius:10px;
+    border:1.5px solid var(--line); background:#FBFCFE; font-size:13.5px; font-weight:600; color:var(--sub);
+    transition:all .15s ease; cursor:pointer; white-space:nowrap;
+  }
+  .chip span:hover{border-color:#D3DCE9; color:var(--navy)}
+  .chip input:checked + span{background:var(--navy); border-color:var(--navy); color:#fff; font-weight:700; box-shadow:0 8px 16px -12px rgba(11,31,58,.9)}
+  .chip input:focus-visible + span{outline:2px solid var(--orange); outline-offset:2px}
+  .chip.tone input:checked + span{background:var(--orange-soft); border-color:var(--orange); color:var(--orange-2)}
+
+  .consent{display:flex; align-items:flex-start; gap:9px; margin-top:2px}
+  .consent input{width:18px; height:18px; margin:2px 0 0; accent-color:var(--orange-2); flex:0 0 auto}
+  .consent label{font-size:12.3px; color:var(--sub); line-height:1.5; cursor:pointer}
+  .consent label b{color:var(--orange-2)}
+
+  .form-foot{margin-top:20px}
+  .form-foot .btn{height:52px; font-size:15.5px; border-radius:13px}
+  .tiny{margin:11px 0 0; font-size:11.8px; color:var(--muted); line-height:1.55; text-align:center}
+  .tiny b{color:var(--sub)}
+
+  /* 접수 완료 */
+  .done{display:none; text-align:center; padding:14px 2px 6px}
+  .done.on{display:block}
+  .done .ok{
+    width:64px; height:64px; border-radius:50%; margin:0 auto 18px; display:grid; place-items:center;
+    background:#E9F9F2; color:var(--green); box-shadow:0 0 0 8px rgba(14,159,110,.07);
+  }
+  .done .ok svg{width:30px; height:30px}
+  .done h4{margin:0 0 8px; font-size:21px; font-weight:800; color:var(--navy); letter-spacing:-.035em}
+  .done > p{margin:0 0 22px; font-size:13.8px; color:var(--sub); line-height:1.6}
+  .done .sum{
+    margin:0 0 18px; padding:18px 18px 16px; text-align:left; background:var(--soft); border:1px solid var(--line-2);
+    border-radius:16px; display:grid; gap:9px;
+  }
+  .done .sum > div{display:flex; gap:14px; align-items:flex-start; font-size:13.2px}
+  .done .sum dt{flex:0 0 96px; color:var(--muted); font-weight:700}
+  .done .sum dd{margin:0; color:var(--ink); font-weight:600; min-width:0; overflow-wrap:anywhere}
+  .done .note{margin:0 0 18px; font-size:12px; color:var(--muted)}
+  .done-act{display:flex; flex-wrap:wrap; gap:9px; justify-content:center}
+  .done-act .btn{height:44px; font-size:13.8px; border-radius:11px}
+
+  /* ───────── 푸터 ───────── */
+  .ft{background:var(--navy); color:#93A5BC; padding:44px 0 34px}
+  .ft-in{display:flex; flex-wrap:wrap; gap:26px; align-items:flex-start; justify-content:space-between}
+  .ft .brand-txt b{color:#fff}
+  .ft .brand-txt span{color:#8FA2BA}
+  .ft .brand-mark{background:linear-gradient(140deg,#1f4477,#0B1F3A)}
+  .ft-l{max-width:34em}
+  .ft-l p{margin:14px 0 0; font-size:12.8px; line-height:1.7; color:#8FA2BA}
+  .ft-r{text-align:right; display:flex; flex-direction:column; gap:6px; align-items:flex-end}
+  .ft-r a.tel{font-size:clamp(20px,2.4vw,24px); font-weight:800; color:#fff; letter-spacing:.01em}
+  .ft-r span{font-size:12px; font-weight:600; color:#8FA2BA}
+  .ft-bot{margin-top:30px; padding-top:20px; border-top:1px solid rgba(255,255,255,.1); display:flex; flex-wrap:wrap; gap:8px 18px; justify-content:space-between; font-size:11.5px; color:#7C8FA6}
+
+  /* 모바일 하단 고정 바 */
+  .mbar{display:none}
+
+  /* 토스트 */
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%, 16px); z-index:120;
+    display:flex; align-items:center; gap:9px; background:rgba(14,28,49,.96); color:#fff;
+    padding:13px 18px; border-radius:13px; font-size:13.5px; font-weight:700; letter-spacing:-.02em;
+    box-shadow:0 20px 40px -22px rgba(0,0,0,.75); opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease;
+    max-width:calc(100% - 36px);
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+  .toast svg{width:17px; height:17px; color:#5BE3AE; flex:0 0 auto}
+
+  /* ───────── 반응형 ───────── */
+  @media (max-width:980px){
+    .hero-in{grid-template-columns:1fr; gap:40px; padding:56px 0 60px}
+    .hero h1{max-width:16em}
+    .mock{order:2}
+    .phone{width:280px}
+    .screen{height:404px}
+    .dev-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .str{grid-template-columns:1fr}
+    .inq-grid{grid-template-columns:1fr; gap:26px}
+    .inq-info{position:static}
+    .nav{display:none}
+    .hd-cta{margin-left:auto}
+    .sec{padding:66px 0}
+  }
+  @media (max-width:780px){
+    .promise{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr; gap:12px}
+    .step{padding:22px 20px}
+    .step .n{width:34px; height:34px; font-size:13px; margin-bottom:14px}
+    .step em{top:22px; right:18px}
+    .ft-r{text-align:left; align-items:flex-start}
+    .form-card{padding:26px 20px 24px; border-radius:20px}
+    .f-grid{grid-template-columns:1fr}
+    .callbox{padding:20px}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 18px}
+    .topbar .wrap{height:32px; font-size:11.5px}
+    .topbar .t-mid{display:none}
+    .hd .wrap{height:60px; gap:12px}
+    .brand-txt b{font-size:15px}
+    .brand-txt span{font-size:9.5px}
+    .hd-cta .btn{height:38px; padding:0 13px; font-size:12.8px; border-radius:10px}
+    .hd-cta .btn .t{display:none}
+    .hd-cta .btn .s{display:inline}
+    .hero-in{padding:42px 0 46px; gap:32px}
+    .hero h1{font-size:clamp(29px,8.4vw,38px)}
+    .hero-sub{font-size:14.6px; margin-bottom:24px}
+    .hero-cta{margin-bottom:22px; gap:9px}
+    .hero-cta .btn{height:48px; font-size:14.5px; flex:1 1 auto; padding:0 16px; min-width:0}
+    .hero-cta .btn.line{flex:1 1 100%}
+    .hero-notes{font-size:12px; gap:8px 16px}
+    .phone{width:252px; border-radius:36px; padding:9px}
+    .screen{height:376px; border-radius:27px}
+    .mock-tag{display:none}
+    .sec{padding:52px 0}
+    .sec-head{margin-bottom:26px}
+    .sec-head h2{font-size:clamp(22px,6.4vw,28px)}
+    .sec-head p{font-size:14px}
+    .pcard{padding:22px 20px}
+    .dev-grid{gap:10px}
+    .dev{padding:16px 14px 15px; border-radius:16px}
+    .dev .ph{height:52px; margin-bottom:9px}
+    .dev .ph svg{height:48px}
+    .dev b{font-size:13.6px}
+    .dev span{font-size:11.8px; margin-bottom:11px}
+    .dev em{font-size:11.5px}
+    .str-item{padding:15px 15px}
+    .inq-info h2{font-size:clamp(22px,6.4vw,27px)}
+    .form-card{padding:22px 16px 20px}
+    .f-grid{gap:14px 12px}
+    .chip span{height:38px; padding:0 13px; font-size:13px}
+    .inp{height:46px; font-size:15px}
+    .form-foot .btn{height:50px}
+    .done .sum{padding:15px 14px}
+    .done .sum > div{flex-direction:column; gap:2px}
+    .done .sum dt{flex:none; font-size:11.5px}
+    .ft{padding:34px 0 96px}
+    .ft-in{gap:22px}
+    .toast{bottom:86px}
+    .mbar{
+      display:flex; position:fixed; left:0; right:0; bottom:0; z-index:90; gap:9px; padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.96); border-top:1px solid var(--line); backdrop-filter:blur(12px);
+      box-shadow:0 -10px 30px -24px rgba(11,31,58,.6);
+    }
+    .mbar .btn{flex:1; height:48px; font-size:14.5px; border-radius:12px}
+    .mbar .btn.ghost{flex:0 0 46%}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important; animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+<!-- 상단 안내 -->
+<div class="topbar">
+  <div class="wrap">
+    <span class="t-left">광주 휴대폰 도매 · <b>정직한 개통 상담</b></span>
+    <span class="t-mid">제휴카드·부가서비스·반납 조건 없이 <b>조건 그대로 안내</b></span>
+    <a href="tel:01080984007"><i class="dot"></i>010-8098-4007</a>
+  </div>
+</div>
+
+<!-- 헤더 -->
+<header class="hd">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="김하늘모바일 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="2.5" width="12" height="19" rx="3"></rect><path d="M10.5 18.5h3"></path>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <b>김하늘<i>모바일</i></b>
+        <span>광주 휴대폰 도매 · 개통 상담</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="#promise">3무 약속</a>
+      <a href="#devices">인기 기종</a>
+      <a href="#process">진행 절차</a>
+      <a href="#inquiry">고객 문의</a>
+    </nav>
+    <div class="hd-cta">
+      <a class="btn primary sm" href="#inquiry">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"></path></svg>
+        <span class="t">무료 견적 문의</span><span class="s" aria-hidden="true">문의</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- 히어로 -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="wrap">
+      <div class="hero-in">
+        <div class="hero-copy">
+          <p class="eyebrow">광주 휴대폰 도매 · 정직한 개통 상담</p>
+          <h1 id="heroTitle">광주 휴대폰,<em>거품 빼고 정직하게</em></h1>
+          <p class="hero-sub">
+            제휴카드도, 부가서비스도, 기존폰 반납도 요구하지 않습니다.<br>
+            통신사·기종·결합 조건까지 비교해서 <b>조건 그대로의 최저가</b>만 안내해 드립니다.
+          </p>
+          <div class="hero-cta">
+            <a class="btn primary" href="#inquiry">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"></path></svg>
+              무료 견적·문의하기
+            </a>
+            <a class="btn line" href="tel:01080984007">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 5 5l1.5-2L20 13.5v3A2.5 2.5 0 0 1 17.5 19C10.6 18.5 5.5 13.4 5 6.5A2.5 2.5 0 0 1 6.5 3Z"></path></svg>
+              전화 상담 010-8098-4007
+            </a>
+          </div>
+          <div class="hero-notes">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>상담·견적 무료</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>광주 매장 방문 / 비대면 개통</span>
+          </div>
+        </div>
+
+        <div class="mock" aria-hidden="true">
+          <div class="phone">
+            <div class="screen">
+              <div class="scr-top">
+                <span class="scr-av">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"></rect></svg>
+                </span>
+                <span class="scr-id"><b>김하늘모바일</b><span>광주 휴대폰 도매</span></span>
+                <span class="scr-on">상담 가능</span>
+              </div>
+              <div class="chat">
+                <span class="day">오늘 · 견적 상담</span>
+                <div class="bub mine">아이폰 17 프로 256G 보고 있어요<span class="k">SKT · 번호이동</span></div>
+                <div class="bub out">조건 확인해서 <b>최저가</b>로 안내드릴게요.<span class="k">제휴카드 없이 · 부가서비스 없이</span></div>
+                <div class="bub">기존에 쓰던 폰은 그대로 갖고 계셔도 됩니다.<span class="k">반납 조건 없음</span></div>
+                <div class="bub">인터넷·TV 결합까지 같이 보면 <b>지원금이 더 커져요.</b><span class="k">결합 조건 비교 안내</span></div>
+                <span class="tick">오후 8:12</span>
+              </div>
+              <div class="scr-foot">
+                <span class="inp-f">문의 내용을 남겨 주세요</span>
+                <span class="send">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M12 6l6 6-6 6"></path></svg>
+                </span>
+              </div>
+            </div>
+          </div>
+          <span class="mock-tag top"><i></i>제휴카드 X · 반납 X</span>
+          <span class="mock-tag"><i></i>조건 그대로 최저가</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3무 약속 -->
+  <section class="sec" id="promise" aria-labelledby="promiseTitle">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">3無 PROMISE</p>
+        <h2 id="promiseTitle">김하늘모바일의 3무 약속</h2>
+        <p>휴대폰 개통에서 가장 많이 붙는 조건 세 가지를 빼고, 기기 가격과 요금 조건만 정직하게 안내합니다.</p>
+      </div>
+      <div class="promise">
+        <article class="pcard">
+          <span class="no">01</span>
+          <span class="ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"></rect><path d="M2.5 10h19"></path><path d="M6 15h4"></path></svg>
+          </span>
+          <h3>제휴카드 강요 없음</h3>
+          <p>카드 실적·포인트 조건 없이, 기기 가격 그대로 안내합니다.</p>
+        </article>
+        <article class="pcard">
+          <span class="no">02</span>
+          <span class="ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"></path><path d="M3 13l9 5 9-5"></path><path d="M3 18l9 5 9-5" opacity=".4"></path></svg>
+          </span>
+          <h3>불필요한 부가서비스 없음</h3>
+          <p>보험·컬러링·부가 요금제를 임의로 넣지 않습니다.</p>
+        </article>
+        <article class="pcard">
+          <span class="no">03</span>
+          <span class="ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"></rect><path d="M9 6.5h6"></path><path d="M10.5 18.5h3"></path></svg>
+          </span>
+          <h3>기존폰 반납 조건 없음</h3>
+          <p>쓰던 폰은 그대로 보유하셔도 됩니다. 매입은 따로 안내해 드려요.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 인기 기종 & 강점 -->
+  <section class="sec soft" id="devices" aria-labelledby="devTitle">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">POPULAR DEVICES</p>
+        <h2 id="devTitle">인기 기종, 조건까지 투명하게</h2>
+        <p>지금 가장 많이 찾는 기종입니다. 원하는 기종을 누르시면 문의창에 바로 담아 드립니다.</p>
+      </div>
+
+      <div class="dev-grid">
+        <button class="dev" type="button" data-device="아이폰 17 시리즈">
+          <span class="ph" aria-hidden="true">
+            <svg viewBox="0 0 40 70" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="22" height="66" rx="6"></rect><rect x="14" y="6" width="12" height="10" rx="3"></rect><path d="M17 62h6"></path></svg>
+          </span>
+          <b>아이폰 17 시리즈</b>
+          <span>출고가 대비 최대 지원 · 재고 실시간 확인</span>
+          <em>특가 상담 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></em>
+        </button>
+        <button class="dev" type="button" data-device="갤럭시 S25 시리즈">
+          <span class="ph" aria-hidden="true">
+            <svg viewBox="0 0 40 70" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="22" height="66" rx="6"></rect><circle cx="20" cy="10" r="1.6"></circle><circle cx="20" cy="60" r="1.6"></circle></svg>
+          </span>
+          <b>갤럭시 S25 시리즈</b>
+          <span>통신사별 현금완납 조건 비교 안내</span>
+          <em>특가 상담 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></em>
+        </button>
+        <button class="dev" type="button" data-device="폴더블 (폴드7 · 플립7)">
+          <span class="ph" aria-hidden="true">
+            <svg viewBox="0 0 56 70" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="21" height="62" rx="5"></rect><rect x="31" y="4" width="21" height="62" rx="5"></rect><path d="M28 12v46"></path></svg>
+          </span>
+          <b>폴더블 · 폴드7 / 플립7</b>
+          <span>기기변경·번호이동 특가 상담</span>
+          <em>특가 상담 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></em>
+        </button>
+        <button class="dev" type="button" data-device="가성비 · 중고폰">
+          <span class="ph" aria-hidden="true">
+            <svg viewBox="0 0 40 70" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="22" height="66" rx="6"></rect><path d="M14 12h12M14 20h12M14 28h7"></path><circle cx="20" cy="58" r="1.6"></circle></svg>
+          </span>
+          <b>가성비 · 중고폰</b>
+          <span>예산 맞춤 기종 + 중고 매입 동시 진행</span>
+          <em>상담 받기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></em>
+        </button>
+      </div>
+
+      <div class="str">
+        <div class="str-item">
+          <span class="si" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5A13 13 0 0 1 22 8.5"></path><path d="M5.5 12.5a9 9 0 0 1 13 0"></path><path d="M9 16.5a4.6 4.6 0 0 1 6 0"></path><circle cx="12" cy="20" r="1"></circle></svg>
+          </span>
+          <div><b>인터넷·TV 결합 최대 지원</b><p>휴대폰과 함께 결합하면 지원금이 더 커집니다. 결합 조건까지 비교해 안내합니다.</p></div>
+        </div>
+        <div class="str-item">
+          <span class="si" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"></path><path d="M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.7 5 3 5 1.1 5 3-2.2 3-5 3-5-1.1-5-3"></path></svg>
+          </span>
+          <div><b>중고폰 당일 최고가 매입</b><p>상태 확인 후 당일 매입. 새 폰 개통과 동시에 처리해 드립니다.</p></div>
+        </div>
+        <div class="str-item">
+          <span class="si" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 12 4l9 4.5-9 4.5-9-4.5Z"></path><path d="M3 8.5V16l9 4.5 9-4.5V8.5"></path><path d="M12 13v7.5"></path></svg>
+          </span>
+          <div><b>매장 방문 · 비대면 개통</b><p>광주 매장 방문 또는 택배 비대면 개통. 원하시는 방식으로 진행합니다.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 진행 절차 -->
+  <section class="sec" id="process" aria-labelledby="processTitle">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">HOW IT WORKS</p>
+        <h2 id="processTitle">상담은 이렇게 진행됩니다</h2>
+        <p>문의 한 번이면 조건 정리부터 개통까지 한 번에 끝납니다.</p>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <em>STEP 1</em>
+          <span class="n">01</span>
+          <h3>문의 접수</h3>
+          <p>전화 또는 아래 문의창에 통신사·희망 기종을 남겨 주세요.</p>
+        </article>
+        <article class="step">
+          <em>STEP 2</em>
+          <span class="n">02</span>
+          <h3>조건 · 최저가 안내</h3>
+          <p>통신사·기종·결합 조건까지 비교해 최저가만 안내해 드립니다.</p>
+        </article>
+        <article class="step">
+          <em>STEP 3</em>
+          <span class="n">03</span>
+          <h3>매장 방문 / 비대면 개통</h3>
+          <p>원하시는 방식으로 개통. 방문 시에는 대기 없이 바로 진행합니다.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 고객 문의 -->
+  <section class="sec inq" id="inquiry" aria-labelledby="inqTitle">
+    <div class="wrap">
+      <div class="inq-grid">
+        <div class="inq-info">
+          <p class="eyebrow">CONTACT</p>
+          <h2 id="inqTitle">무료 견적,<br>지금 바로 받아보세요</h2>
+          <p>통신사와 원하시는 기종만 알려 주시면, 조건 비교해서 가장 유리한 조건으로 연락드립니다.</p>
+
+          <div class="callbox">
+            <span>전화 상담</span>
+            <a href="tel:01080984007">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 5 5l1.5-2L20 13.5v3A2.5 2.5 0 0 1 17.5 19C10.6 18.5 5.5 13.4 5 6.5A2.5 2.5 0 0 1 6.5 3Z"></path></svg>
+              010-8098-4007
+            </a>
+            <p>전화·문자 모두 가능 · 남겨 주시면 순차 연락드립니다</p>
+          </div>
+
+          <ul class="inq-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg><span>제휴카드·부가서비스·반납 조건 없이 <b>조건 그대로</b> 안내합니다.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg><span>기존폰 <b>매입가까지 한 번에</b> 확인해 드립니다.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg><span>광주 매장 방문 / <b>비대면 개통</b> 모두 가능합니다.</span></li>
+          </ul>
+        </div>
+
+        <div class="form-card">
+          <div class="form-top">
+            <b>무료 견적 문의</b>
+            <p>30초면 끝납니다. 남겨 주신 연락처로 확인 후 연락드립니다.</p>
+          </div>
+
+          <form id="inqForm" novalidate>
+            <div class="f-grid">
+              <label class="fld">
+                <span>이름 <em>(닉네임 가능)</em> <b>*</b></span>
+                <input class="inp" id="fName" name="name" type="text" placeholder="성함 또는 닉네임" autocomplete="name" maxlength="20">
+                <p class="err" id="errName">이름을 입력해 주세요.</p>
+              </label>
+
+              <label class="fld">
+                <span>연락처 <b>*</b></span>
+                <input class="inp" id="fPhone" name="contact" type="tel" placeholder="010-0000-0000" autocomplete="tel" inputmode="tel" maxlength="13">
+                <p class="err" id="errPhone">연락 받으실 번호를 정확히 입력해 주세요.</p>
+              </label>
+
+              <fieldset class="fld full">
+                <legend>현재 통신사 <b>*</b></legend>
+                <div class="chips" id="chipsCarrier">
+                  <label class="chip"><input type="radio" name="carrier" value="SKT" checked><span>SKT</span></label>
+                  <label class="chip"><input type="radio" name="carrier" value="KT"><span>KT</span></label>
+                  <label class="chip"><input type="radio" name="carrier" value="LG U+"><span>LG U+</span></label>
+                  <label class="chip tone"><input type="radio" name="carrier" value="잘 모르겠어요"><span>잘 모르겠어요</span></label>
+                </div>
+              </fieldset>
+
+              <fieldset class="fld full">
+                <legend>희망 유형 <b>*</b></legend>
+                <div class="chips" id="chipsType">
+                  <label class="chip"><input type="radio" name="type" value="번호이동" checked><span>번호이동</span></label>
+                  <label class="chip"><input type="radio" name="type" value="기기변경"><span>기기변경</span></label>
+                  <label class="chip"><input type="radio" name="type" value="신규가입"><span>신규가입</span></label>
+                </div>
+              </fieldset>
+
+              <label class="fld full">
+                <span>희망 기종 <em>(선택)</em></span>
+                <input class="inp" id="fDevice" name="device" type="text" placeholder="예: 아이폰 17 프로 256G, 갤럭시 S25 울트라" maxlength="40">
+              </label>
+
+              <label class="fld full">
+                <span>문의 내용 <em>(선택)</em></span>
+                <textarea class="inp" id="fMsg" name="message" placeholder="예: 기존폰(아이폰 14) 매입도 같이 하고 싶어요. 인터넷 결합도 알아보고 있습니다." maxlength="600"></textarea>
+              </label>
+
+              <div class="fld full">
+                <div class="consent">
+                  <input type="checkbox" id="fAgree" name="agree">
+                  <label for="fAgree"><b>[필수]</b> 상담 진행을 위한 개인정보 수집·이용에 동의합니다. (이름, 연락처 / 상담 완료 후 파기)</label>
+                </div>
+                <p class="err" id="errAgree">개인정보 수집·이용에 동의해 주세요.</p>
+              </div>
+            </div>
+
+            <div class="form-foot">
+              <button type="submit" class="btn primary block">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 3-9.5 18-2.2-6.8L3 12 21 3Z"></path><path d="m9.3 14.2 4.2-4.2"></path></svg>
+                무료 견적 문의 보내기
+              </button>
+              <p class="tiny">보내 주신 내용은 상담 목적으로만 사용됩니다.<br><b>급하신 분은 010-8098-4007</b>로 전화 주세요.</p>
+            </div>
+          </form>
+
+          <div class="done" id="done" role="status" aria-live="polite">
+            <div class="ok" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+            </div>
+            <h4>문의가 접수되었습니다</h4>
+            <p>남겨 주신 연락처로 조건 확인 후 연락드리겠습니다.<br>조금만 기다려 주세요!</p>
+            <dl class="sum" id="doneSum"></dl>
+            <p class="note">※ 급하시면 아래 번호로 바로 전화 주셔도 됩니다.</p>
+            <div class="done-act">
+              <button class="btn ghost sm" id="copySum" type="button">내용 복사</button>
+              <a class="btn primary sm" href="tel:01080984007">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 5 5l1.5-2L20 13.5v3A2.5 2.5 0 0 1 17.5 19C10.6 18.5 5.5 13.4 5 6.5A2.5 2.5 0 0 1 6.5 3Z"></path></svg>
+                전화로 문의
+              </a>
+              <button class="btn ghost sm" id="doneAgain" type="button">다시 작성</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="ft">
+  <div class="wrap">
+    <div class="ft-in">
+      <div class="ft-l">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"></rect><path d="M10.5 18.5h3"></path></svg>
+          </span>
+          <span class="brand-txt"><b>김하늘<i>모바일</i></b><span>광주 휴대폰 도매 · 개통 상담</span></span>
+        </div>
+        <p>제휴카드 강요 없이, 불필요한 부가서비스 없이, 기존폰 반납 조건 없이.<br>광주 휴대폰 개통 상담을 정직하게 도와드립니다.</p>
+      </div>
+      <div class="ft-r">
+        <span>상담 문의</span>
+        <a class="tel" href="tel:01080984007">010-8098-4007</a>
+        <span>전화 · 문자 모두 가능</span>
+      </div>
+    </div>
+    <div class="ft-bot">
+      <span>© 2026 김하늘모바일. All rights reserved.</span>
+      <span>광주 휴대폰 도매 · 정직한 개통 상담</span>
+    </div>
+  </div>
+</footer>
+
+<!-- 모바일 하단 고정 바 -->
+<div class="mbar" aria-label="빠른 상담">
+  <a class="btn ghost" href="tel:01080984007">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 5 5l1.5-2L20 13.5v3A2.5 2.5 0 0 1 17.5 19C10.6 18.5 5.5 13.4 5 6.5A2.5 2.5 0 0 1 6.5 3Z"></path></svg>
+    전화 상담
+  </a>
+  <a class="btn primary" href="#inquiry">무료 견적 문의</a>
+</div>
+
+<!-- 토스트 -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+  <span id="toastTxt">문의가 접수되었습니다</span>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.prototype.slice.call(document.querySelectorAll(s));
+
+  /* ── 연락처 자동 하이픈 ── */
+  const phoneOK = (v) => /^01[016789]-\d{3,4}-\d{4}$/.test(String(v || '').replace(/\s/g, ''));
+
+  $('#fPhone').addEventListener('input', (e) => {
+    let v = e.target.value.replace(/[^\d]/g, '');
+    if (v.length > 11) v = v.slice(0, 11);
+    let out = v;
+    if (v.length > 3 && v.length <= 7) out = v.slice(0, 3) + '-' + v.slice(3);
+    else if (v.length > 7) out = v.slice(0, 3) + '-' + v.slice(3, v.length - 4) + '-' + v.slice(-4);
+    e.target.value = out;
+    if (e.target.getAttribute('aria-invalid') === 'true') e.target.removeAttribute('aria-invalid');
+  });
+  $('#fName').addEventListener('input', (e) => {
+    if (e.target.getAttribute('aria-invalid') === 'true') e.target.removeAttribute('aria-invalid');
+  });
+  $('#fAgree').addEventListener('change', (e) => {
+    if (e.target.checked) $('#errAgree').classList.remove('on');
+  });
+
+  /* ── 인기 기종 → 희망 기종 담기 ── */
+  $$('.dev[data-device]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      $('#fDevice').value = btn.getAttribute('data-device');
+      $('#inquiry').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => { $('#fName').focus({ preventScroll: true }); }, 420);
+      showToast('희망 기종에 담았습니다 · ' + btn.getAttribute('data-device'));
+    });
+  });
+
+  /* ── 토스트 ── */
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $('#toast');
+    $('#toastTxt').textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+  }
+
+  /* ── 문의 접수 ──
+   * 서버 전송은 아직 연결하지 않았습니다(확정 후 /api/agency-inquiry 연동 예정).
+   * 지금은 입력값 검증 + 접수 완료 화면까지만 동작합니다. */
+  const INQUIRY_ENDPOINT = ''; // ← 확정 후 '/api/agency-inquiry' 로 연결
+
+  function collect() {
+    const carrier = ($('#chipsCarrier input:checked') || {}).value || '';
+    const type = ($('#chipsType input:checked') || {}).value || '';
+    return {
+      source: 'kimhaneul',
+      name: $('#fName').value.trim(),
+      contact: $('#fPhone').value.trim(),
+      carrier: carrier,
+      type: type,
+      device: $('#fDevice').value.trim(),
+      message: $('#fMsg').value.trim()
+    };
+  }
+
+  async function sendInquiry(data) {
+    if (!INQUIRY_ENDPOINT) return { ok: true, mode: 'local' };
+    const r = await fetch(INQUIRY_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return r.json();
+  }
+
+  $('#inqForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let ok = true;
+
+    const name = $('#fName');
+    const phone = $('#fPhone');
+
+    if (!name.value.trim()) { name.setAttribute('aria-invalid', 'true'); $('#errName').classList.add('on'); ok = false; }
+    else { name.removeAttribute('aria-invalid'); $('#errName').classList.remove('on'); }
+
+    if (!phoneOK(phone.value)) { phone.setAttribute('aria-invalid', 'true'); $('#errPhone').classList.add('on'); ok = false; }
+    else { phone.removeAttribute('aria-invalid'); $('#errPhone').classList.remove('on'); }
+
+    if (!$('#fAgree').checked) { $('#errAgree').classList.add('on'); ok = false; }
+    else { $('#errAgree').classList.remove('on'); }
+
+    if (!ok) {
+      const first = $('[aria-invalid="true"]') || $('#fAgree');
+      if (first) first.focus();
+      return;
+    }
+
+    const data = collect();
+    const btn = $('#inqForm button[type="submit"]');
+    const label = btn.innerHTML;
+    btn.disabled = true;
+    btn.style.opacity = '.75';
+    btn.innerHTML = '접수 중…';
+
+    let res = null;
+    try {
+      /* 확정 전에는 브라우저에만 보관 (로컬 시안) */
+      try { localStorage.setItem('haneul_last_inquiry', JSON.stringify(Object.assign({ at: new Date().toISOString() }, data))); } catch (err) {}
+      res = await sendInquiry(data);
+    } catch (err) {
+      res = { ok: false, error: 'network' };
+    }
+
+    btn.disabled = false;
+    btn.style.opacity = '';
+    btn.innerHTML = label;
+
+    if (!res || res.ok === false) {
+      showToast('접수에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+
+    $('#doneSum').innerHTML =
+      '<div><dt>이름</dt><dd>' + esc(data.name) + '</dd></div>' +
+      '<div><dt>연락처</dt><dd>' + esc(data.contact) + '</dd></div>' +
+      '<div><dt>통신사 · 유형</dt><dd>' + esc(data.carrier) + ' · ' + esc(data.type) + '</dd></div>' +
+      (data.device ? '<div><dt>희망 기종</dt><dd>' + esc(data.device) + '</dd></div>' : '') +
+      (data.message ? '<div><dt>문의 내용</dt><dd>' + esc(data.message) + '</dd></div>' : '');
+
+    $('#inqForm').hidden = true;
+    $('#done').classList.add('on');
+    showToast('문의가 접수되었습니다');
+    $('#done').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  /* ── 접수 완료 화면 ── */
+  let summaryText = '';
+  $('#copySum').addEventListener('click', async () => {
+    if (!summaryText) {
+      const d = collect();
+      summaryText = '[김하늘모바일 견적 문의]'
+        + '\n이름: ' + d.name
+        + '\n연락처: ' + d.contact
+        + '\n통신사·유형: ' + d.carrier + ' · ' + d.type
+        + (d.device ? '\n희망 기종: ' + d.device : '')
+        + (d.message ? '\n문의: ' + d.message : '');
+    }
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      $('#copySum').textContent = '복사 완료 ✓';
+      setTimeout(() => { $('#copySum').textContent = '내용 복사'; }, 2200);
+    } catch (err) {
+      $('#copySum').textContent = '직접 복사해 주세요';
+    }
+  });
+
+  $('#doneAgain').addEventListener('click', () => {
+    $('#done').classList.remove('on');
+    $('#inqForm').hidden = false;
+    $('#inqForm').reset();
+    summaryText = '';
+    $('#fName').focus();
+  });
+
+  /* ── 검증용 훅 ── */
+  window.__haneul = { collect, phoneOK, collectHidden: true };
+})();
+</script>
+</body>
+</html>
