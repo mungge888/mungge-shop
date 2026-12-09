@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0D12">
-<!-- +888 멍게샵 미니앱 build v=32 (2026-12-09) · 카테고리 버튼 홈 -->
+<!-- +888 멍게샵 미니앱 build v=33 (2026-12-09) · 카테고리 버튼 홈 · 사이즈 직접 기재 -->
 <meta property="og:title" content="+888 멍게샵 · 병행수입 하이엔드 셀렉트 샵">
 <meta property="og:description" content="패딩·니트·데님·신발·가방·시계 전 카테고리. 1:1 실사 검수 후 발송.">
 <meta name="description" content="+888 멍게샵 — 병행수입 하이엔드 셀렉트 샵. 1:1 실사 검수 후 발송.">
@@ -249,9 +249,6 @@
   .cline{margin:0;font-size:11.5px;color:var(--muted);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .price{margin:2px 0 0;font-size:15px;font-weight:800;color:var(--gold);letter-spacing:-.02em}
   .usdt{margin:1px 0 0;font-size:10.5px;color:#9A927C;letter-spacing:-.01em}
-  .csizes{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
-  .csize{font-size:10px;line-height:1.5;padding:2px 6px;border-radius:5px;border:1px solid rgba(255,255,255,.10);color:#AEB5C3;background:rgba(255,255,255,.025);letter-spacing:.01em}
-  .csize.more{color:#8B8471;border-color:rgba(232,192,96,.18)}
   .price small{font-size:10.5px;font-weight:600;color:#8B8471;margin-left:4px;letter-spacing:0}
   .mini{
     margin-top:auto;padding-top:0;height:36px;border-radius:10px;width:100%;
@@ -1199,7 +1196,7 @@ const IMAGES = {
    ══════════════════════════════════════════════════════════════════ */
 const PRODUCTS = [];
 /* 정적 카탈로그 버전 — data/products_bulk.json 을 새로 만들면 이 값을 바꿉니다. */
-const BULK_VERSION = '20261208';
+const BULK_VERSION = '20261209';
 /* 같은 저장소가 GitHub Pages 와 Vercel 양쪽에서 열리므로, 한쪽에 파일이 없으면 다른 쪽에서 받아옵니다. */
 const BULK_URLS = [
   'data/products_bulk.json?v=' + BULK_VERSION,
@@ -1417,14 +1414,6 @@ function matches(p, q){
   return hay.indexOf(q) !== -1;
 }
 
-/* — 카드용 사이즈 칩 (최대 4개 + 나머지 개수) — */
-function cardSizeChips(p){
-  if (!p.sizes || !p.sizes.length) return '<span class="csize">단일 사이즈</span>';
-  const show = p.sizes.slice(0, 4).map(s => `<span class="csize">${s}</span>`).join('');
-  const rest = p.sizes.length > 4 ? `<span class="csize more">+${p.sizes.length - 4}</span>` : '';
-  return show + rest;
-}
-
 /* — 카드 마크업 — */
 function cardHTML(p){
   const imgSrc = p.imgUrl || IMAGES[p.img] || IMAGES.avatar;
@@ -1443,7 +1432,6 @@ function cardHTML(p){
       <p class="cline">${subTxt}</p>
       <p class="price">${won(p.price)}</p>
       <p class="usdt">${p.price ? usdtOf(p.price) : '가격 문의'}</p>
-      ${(p.sizes && p.sizes.length) ? `<div class="csizes">${cardSizeChips(p)}</div>` : ''}
       <button class="mini" type="button" tabindex="-1">${p.stock?'주문하기':'입고 알림 문의'}</button>
     </div>
   </article>`;
@@ -1961,10 +1949,7 @@ function openSheet(id){
   const imgSrc = p.imgUrl || IMAGES[p.img] || IMAGES.avatar;
   const imgs = (Array.isArray(p.images) && p.images.length) ? p.images.slice() : [imgSrc];
   const colors = p.colors || [];
-  const sizes = p.sizes || [];
   sheetData = { product:p, size:'', color:colors[0] || null, pay:'USDT' };
-  const sizeHint = sizes.length ? sizes.join(', ') : '직접 입력';
-  const sizePh = sizes.length ? `사이즈 입력 (예: ${sizeHint})` : '사이즈 입력 (예: 260, M / FREE)';
 
   sheetInner.innerHTML = `
     <div class="sheet-img" id="sheetImg"></div>
@@ -1976,9 +1961,9 @@ function openSheet(id){
       <p class="sheet-desc">${p.desc || (shipKey(p) === 'kr' ? '국내배송 · 1대1 QC 검수 후 1~2일 출고' : '해외배송 · 1대1 QC 검수 후 약 7일 출고')}</p>
 
       <div class="sect">
-        <div class="sect-h"><h4>사이즈</h4><span>직접 입력${sizes.length ? ' (추천: ' + sizeHint + ')' : ''}</span></div>
+        <div class="sect-h"><h4>사이즈 · 직접 기재</h4></div>
         <input class="size-input" id="sizeInput" type="text" autocomplete="off"
-               placeholder="${sizePh}">
+               placeholder="원하시는 사이즈를 기재해 주세요 (예: M, 100, 260)">
       </div>
 
       ${colors.length ? `<div class="sect">
