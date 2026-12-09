@@ -36,6 +36,15 @@ const TOP_N = 10;
 const MAX_KEEP = 200;                 // 랭킹 보관 인원
 const MAX_BALANCE = 1000000000;
 
+/* 채널 구독 추가 리필 · 사장님 통계 */
+const CHANNEL_ID = '@mungge_888';
+const CHANNEL_URL = 'https://t.me/mungge_888';
+const SUB_REFILL_AMOUNT = 100000;     // 구독 시 1일 1회 추가 10만 원
+const SUB_KEY_PREFIX = 'baccarat:subrefill:';
+const SUB_TTL = 60 * 60 * 36;         // 36시간이면 하루가 지나도 남아 있지 않다
+const SEEN_KEY = 'baccarat:last';     // ZSET  member → 마지막 접속(ms)
+const USERS_KEY = 'baccarat:users';   // SET   봇으로 들어온 텔레그램 id
+
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -64,15 +73,19 @@ async function tg(method, body) {
 
 /* ---------------- 봇 화면 ---------------- */
 
+/* /start 확정 멘트 (#15189) — 문구는 사장님 확정본 그대로 */
 const WELCOME = [
   '🃏 멍게의 바카라',
+  '형님들! 심심할 때 실도박 하지 마시고 이걸로 시간 녹이세요!',
+  '명품 문의는 +888 멍게샵 @MUNGGE888_BOT',
   '',
-  '가상 연습 칩으로 즐기는 100% 무료 연습 게임입니다.',
-  '· 실제 돈 충전·환전·베팅 없음',
-  '· 시작 연습 칩 300,000원 · 하루 1회 무료 리필(10만 원)',
-  '· 8덱 정통 룰 · 스피드 10초 회차 · 실시간 TOP 10 랭킹',
+  '· 시작 머니 30만 원',
+  '· 하루 1회 10만 원 무료 리필',
+  '· 채널(@mungge_888) 구독 시 10만 원 추가 리필',
+  '· 8덱 정통 룰 · 24시간 실시간 공용 테이블 · TOP 10 랭킹',
+  '· 실제 돈 충전·환전 없는 100% 무료 연습 게임',
   '',
-  '아래 버튼을 눌러 바로 시작하세요.'
+  '아래 버튼 클릭 시 게임 시작!'
 ].join('\n');
 
 const HELP = [
@@ -81,7 +94,8 @@ const HELP = [
   '1) 아래 버튼으로 게임을 엽니다 (텔레그램 안에서 전체화면으로 열립니다).',
   '2) 칩(또는 올인)을 고른 뒤 플레이어 / 무승부 / 뱅커에 베팅하고, 10초 카운트가 끝나면 카드가 열립니다.',
   '3) 보유 연습 칩이 5,000원 미만이 되면 [무료 칩 리필]로 하루 1회 10만 원을 받을 수 있어요.',
-  '4) 헤더의 🏆 랭킹에서 실시간 TOP 10과 내 순위를 볼 수 있어요.',
+  '4) 오늘 무료 리필을 다 쓴 뒤에는 @mungge_888 채널을 구독하면 10만 원을 한 번 더 받을 수 있어요.',
+  '5) 헤더의 🏆 랭킹에서 실시간 TOP 10과 내 순위를 볼 수 있어요.',
   '',
   '※ 연습용 가상 칩 게임이며 현금·충전·환전은 없습니다.'
 ].join('\n');
@@ -111,7 +125,27 @@ async function webhook(req, res) {
     const chatId = msg.chat.id;
     const isPrivate = msg.chat.type === 'private';
     const text = String(msg.text || '').trim();
-    const cmd = text.split(/\s+/)[0].toLowerCase();
+    const cmd = text.split(/\s+/)[0].toLowerCase().replace(/@[a-z0-9_]+$/, '');
+
+    /* 봇 이용자 명단 (사장님 통계용) */
+    if (isPrivate && msg.from && msg.from.id) {
+      try { await kv(['SADD', USERS_KEY, String(msg.from.id)]); } catch (e) {}
+    }
+
+    /* 사장님 전용 /통계 · /stats · /명단 — 일반 회원이 치면 아무 응답도 하지 않는다 */
+    if (cmd === '/통계' || cmd === '/stats' || cmd === '/명단') {
+      if (!isAdminId(chatId) && !isAdminId(msg.from && msg.from.id)) {
+        return json(res, 200, { ok: true, silent: true });
+      }
+      let st;
+      try { st = await buildStats(); } catch (e) { st = null; }
+      await tg('sendMessage', {
+        chat_id: chatId,
+        text: (st && st.text) || '📊 통계를 불러오지 못했습니다 (DB 연결 확인 필요)',
+        disable_web_page_preview: true
+      });
+      return json(res, 200, { ok: true, stats: !!st });
+    }
 
     if (cmd === '/help' || cmd === '/도움말' || cmd === '/안내') {
       await tg('sendMessage', {
@@ -239,6 +273,15 @@ async function rank(req, res) {
     return table(req, res);
   }
 
+  /* POST action 분기 */
+  if (req.method === 'POST') {
+    const action = String(body.action || '');
+    if (action === 'sub_refill') return subRefill(req, res, body);
+    if (action === 'admin_stats') return adminStats(req, res, body);
+    if (action === 'admin_clean_guests') return adminCleanGuests(req, res, body);
+    if (action === 'admin_reset_sub') return adminResetSub(req, res, body);
+  }
+
   /* 랭킹 전체 초기화 — 사장님(ADMIN_IDS)의 텔레그램 initData 서명이 있을 때만 */
   if (req.method === 'POST' && body.reset === true) {
     const parsed = parseInitData(String(body.initData || ''), BOT_TOKEN);
@@ -271,6 +314,8 @@ async function rank(req, res) {
     await kv(['ZADD', RANK_KEY, String(balance), who.member]);
     await kv(['SET', NAME_PREFIX + who.member, who.name, 'EX', String(NAME_TTL)]);
     await kv(['ZREMRANGEBYRANK', RANK_KEY, '0', String(-MAX_KEEP - 1)]);
+    /* 접속 기록 — 사장님 /통계의 ‘오늘 접속자 · 최근 이용자’ 기준 */
+    try { await kv(['ZADD', SEEN_KEY, String(Date.now()), who.member]); } catch (e) {}
     saved = true;
   }
 
@@ -283,6 +328,225 @@ async function rank(req, res) {
     total: data.total,
     top: data.top,
     me: data.me
+  });
+}
+
+/* =====================================================================
+ * 사장님 전용 통계 · 채널 구독 추가 리필
+ *   POST /api/baccarat-rank  { action: "sub_refill" | "admin_stats" |
+ *                              "admin_clean_guests" | "admin_reset_sub" }
+ *
+ *   · sub_refill        — initData 서명 확인 → @mungge_888 getChatMember → 1일 1회 10만 원
+ *   · admin_stats       — 사장님(ADMIN_IDS)만. 그 외에는 403
+ *   · admin_clean_guests— 랭킹에 쌓인 ‘게스트(익명 기기)’ 기록만 정리 (실제 유저는 유지)
+ *   · admin_reset_sub   — 관리자 본인의 오늘 추가 리필 기록만 삭제 (점검용)
+ *
+ *   ⚠️ 관리자가 다른 유저에게 칩을 직접 주는 기능은 없다. 칩은 오직 sub_refill 로만 지급된다.
+ * ===================================================================== */
+
+function isAdminId(id) {
+  return !!id && ADMIN_IDS.includes(String(id));
+}
+
+function kstDateNow(ms) {
+  return new Date((ms || Date.now()) + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+function kstTodayStartMs() {
+  /* KST 오늘 00:00 = UTC 전날 15:00 */
+  return Date.parse(kstDateNow() + 'T00:00:00Z') - 9 * 3600 * 1000;
+}
+
+function kstStamp(ms) {
+  return new Date((ms || Date.now()) + 9 * 3600 * 1000).toISOString().slice(0, 16).replace('T', ' ');
+}
+
+/* 랭킹 전체(보관 인원 200명 이내) — member/이름/보유 칩 */
+async function rankSnapshot() {
+  const flat = await kv(['ZREVRANGE', RANK_KEY, '0', '-1', 'WITHSCORES']);
+  const arr = Array.isArray(flat) ? flat : [];
+  const list = [];
+  for (let i = 0; i + 1 < arr.length; i += 2) {
+    list.push({ member: String(arr[i]), balance: Number(arr[i + 1] || 0) });
+  }
+  if (!list.length) return [];
+  const names = await kv(['MGET', ...list.map((e) => NAME_PREFIX + e.member)]);
+  return list.map((e, i) => ({
+    rank: i + 1,
+    member: e.member,
+    balance: e.balance,
+    guest: e.member.startsWith('a:'),
+    name: (Array.isArray(names) && names[i] && String(names[i])) || (e.member.startsWith('a:') ? '게스트' : '플레이어')
+  }));
+}
+
+function won(n) {
+  return Math.max(0, Math.round(Number(n) || 0)).toLocaleString('ko-KR');
+}
+
+/* 텔레그램 /통계 와 미니앱 관리자 통계가 같은 내용을 쓴다 */
+async function buildStats() {
+  const list = await rankSnapshot();
+
+  const botUsers = Number((await kv(['SCARD', USERS_KEY])) || 0);
+  const todayActive = Number((await kv(['ZCOUNT', SEEN_KEY, String(kstTodayStartMs()), '+inf'])) || 0);
+
+  const recentRaw = await kv(['ZREVRANGE', SEEN_KEY, '0', '9', 'WITHSCORES']);
+  const rArr = Array.isArray(recentRaw) ? recentRaw : [];
+  const recent = [];
+  const byMember = new Map(list.map((e) => [e.member, e]));
+  const missing = [];
+  for (let i = 0; i + 1 < rArr.length; i += 2) {
+    const member = String(rArr[i]);
+    const hit = byMember.get(member);
+    recent.push({
+      member,
+      at: kstStamp(Number(rArr[i + 1] || 0)).slice(11),
+      atFull: kstStamp(Number(rArr[i + 1] || 0)),
+      name: hit ? hit.name : '',
+      balance: hit ? hit.balance : null,
+      guest: member.startsWith('a:')
+    });
+    if (!hit) missing.push(member);
+  }
+  if (missing.length) {
+    const names = await kv(['MGET', ...missing.map((m) => NAME_PREFIX + m)]);
+    let k = 0;
+    for (const r of recent) {
+      if (!r.name) {
+        const idx = missing.indexOf(r.member);
+        r.name = (Array.isArray(names) && names[idx] && String(names[idx]))
+          || (r.guest ? '게스트' : '플레이어');
+        k += 1;
+      }
+    }
+  }
+
+  const guests = list.filter((e) => e.guest).length;
+  const real = list.length - guests;
+  const top = list.slice(0, 10);
+
+  const lines = [];
+  lines.push('📊 멍게의 바카라 통계 · ' + kstStamp().slice(0, 16) + ' (KST)');
+  lines.push('');
+  lines.push('[이용자]');
+  lines.push('· 봇으로 들어온 이용자: ' + botUsers + '명');
+  lines.push('· 랭킹 등록: ' + list.length + '명 (실제 ' + real + ' · 게스트 ' + guests + ')');
+  lines.push('· 오늘 접속: ' + todayActive + '명');
+  lines.push('');
+  lines.push('[보유 연습 칩 상위 ' + (top.length || 0) + '명]');
+  if (!top.length) {
+    lines.push('· 아직 랭킹 기록이 없습니다');
+  } else {
+    top.forEach((t) => {
+      lines.push(t.rank + '. ' + (t.guest ? t.name + '(게스트)' : t.name) + ' · ' + won(t.balance) + '원');
+    });
+  }
+  lines.push('');
+  lines.push('[최근 접속]');
+  if (!recent.length) {
+    lines.push('· 아직 접속 기록이 없습니다');
+  } else {
+    recent.forEach((r) => {
+      lines.push('· ' + (r.guest ? r.name + '(게스트)' : r.name)
+        + (r.balance === null ? '' : ' · ' + won(r.balance) + '원')
+        + ' · ' + r.at);
+    });
+  }
+  lines.push('');
+  lines.push('※ 연습용 가상 칩 · 실제 금전 거래 없음');
+
+  return {
+    at: kstStamp(),
+    botUsers,
+    rankTotal: list.length,
+    real,
+    guests,
+    todayActive,
+    top: top.map((t) => ({ rank: t.rank, name: t.guest ? t.name + '(게스트)' : t.name, balance: t.balance, guest: t.guest })),
+    recent: recent.map((r) => ({ name: r.guest ? r.name + '(게스트)' : r.name, balance: r.balance, at: r.atFull, guest: r.guest })),
+    text: lines.join('\n')
+  };
+}
+
+function adminFromBody(body) {
+  const parsed = parseInitData(String((body && body.initData) || ''), BOT_TOKEN);
+  if (!parsed.ok) return { ok: false, error: parsed.reason };
+  if (!isAdminId(parsed.user.id)) return { ok: false, error: 'forbidden' };
+  return { ok: true, user: parsed.user };
+}
+
+async function adminStats(req, res, body) {
+  const who = adminFromBody(body);
+  if (!who.ok) return json(res, 403, { ok: false, error: 'forbidden' });
+  const stats = await buildStats();
+  return json(res, 200, { ok: true, stats });
+}
+
+/* 랭킹에 쌓인 게스트(익명 기기) 기록만 정리 — 실제 유저(u:)는 그대로 둔다 */
+async function adminCleanGuests(req, res, body) {
+  const who = adminFromBody(body);
+  if (!who.ok) return json(res, 403, { ok: false, error: 'forbidden' });
+  const list = await rankSnapshot();
+  const guests = list.filter((e) => e.guest);
+  for (const g of guests) {
+    await kv(['ZREM', RANK_KEY, g.member]);
+    await kv(['DEL', NAME_PREFIX + g.member]);
+    await kv(['ZREM', SEEN_KEY, g.member]);
+  }
+  const stats = await buildStats();
+  return json(res, 200, { ok: true, removed: guests.length, stats });
+}
+
+/* 관리자 본인의 오늘 추가 리필 기록만 삭제 (검증·점검용) */
+async function adminResetSub(req, res, body) {
+  const who = adminFromBody(body);
+  if (!who.ok) return json(res, 403, { ok: false, error: 'forbidden' });
+  const key = SUB_KEY_PREFIX + kstDateNow() + ':' + String(who.user.id);
+  await kv(['DEL', key]);
+  return json(res, 200, { ok: true, reset: true, key: key.replace(/:\d+$/, ':*') });
+}
+
+/* 채널 구독 확인 → 하루 1회 추가 리필 10만 원 */
+async function subRefill(req, res, body) {
+  const parsed = parseInitData(String((body && body.initData) || ''), BOT_TOKEN);
+  /* initData 없이는 남의 구독을 확인할 방법이 없다 (PWA·APK 는 텔레그램 밖) */
+  if (!parsed.ok) return json(res, 403, { ok: false, reason: 'bad_init_data', error: parsed.reason });
+
+  const uid = String(parsed.user.id);
+  const m = await tg('getChatMember', { chat_id: CHANNEL_ID, user_id: parsed.user.id });
+  const st = m && m.ok && m.result && m.result.status;
+  const subscribed = st === 'member'
+    || st === 'administrator'
+    || st === 'creator'
+    || (st === 'restricted' && m.result.is_member === true);
+
+  if (!subscribed) {
+    return json(res, 200, {
+      ok: false, reason: 'not_subscribed', channel: CHANNEL_URL, amount: SUB_REFILL_AMOUNT
+    });
+  }
+
+  const key = SUB_KEY_PREFIX + kstDateNow() + ':' + uid;
+  const set = await kv(['SET', key, String(Date.now()), 'NX', 'EX', String(SUB_TTL)]);
+  if (set !== 'OK') {
+    const cur = await kv(['GET', key]);
+    if (cur !== null && cur !== undefined) {
+      return json(res, 200, { ok: false, reason: 'already_used', amount: SUB_REFILL_AMOUNT, date: kstDateNow() });
+    }
+    return json(res, 200, { ok: false, reason: 'db_error' });
+  }
+
+  try {
+    await kv(['ZADD', SEEN_KEY, String(Date.now()), 'u:' + uid]);
+    await kv(['SADD', USERS_KEY, uid]);
+  } catch (e) {}
+
+  return json(res, 200, {
+    ok: true,
+    granted: SUB_REFILL_AMOUNT,
+    channel: CHANNEL_URL,
+    date: kstDateNow()
   });
 }
 
@@ -519,4 +783,4 @@ function table(req, res) {
   return json(res, 200, tableState(Date.now()));
 }
 
-module.exports = { webhook, rank, table, tableState, BOT_TOKEN, GAME_URL };
+module.exports = { webhook, rank, table, tableState, subRefill, buildStats, BOT_TOKEN, GAME_URL };
