@@ -17,6 +17,7 @@
  *
  * 저장소: Upstash Redis (KV_REST_API_URL / KV_REST_API_TOKEN)
  *   baccarat:rank      ZSET    member = u:<텔레그램id> | a:<기기id>  score = 보유 연습 칩
+ *                              (0원 이하는 랭킹에 올리지 않는다 — 기록은 ZREM)
  *   baccarat:name:<m>  STRING  표시 이름(텔레그램 first_name 앞 12자) 30일 만료
  *
  * ⚠️ 실제 돈·충전·환전·베팅은 없습니다. 100% 무료 연습 칩 기록만 다룹니다.
@@ -205,7 +206,8 @@ function parseBody(req) {
 async function readRank(member) {
   const cmds = [
     ['ZREVRANGE', RANK_KEY, '0', String(TOP_N - 1), 'WITHSCORES'],
-    ['ZCARD', RANK_KEY]
+    /* 보유 칩은 정수 → score >= 1 이 곧 0원 초과(랭킹 대상) 인원 */
+    ['ZCOUNT', RANK_KEY, '1', '+inf']
   ];
   if (member) {
     cmds.push(['ZREVRANK', RANK_KEY, member]);
@@ -224,7 +226,10 @@ async function readRank(member) {
 
   const entries = [];
   for (let i = 0; i + 1 < flat.length; i += 2) {
-    entries.push({ member: String(flat[i]), balance: Number(flat[i + 1] || 0) });
+    const b = Number(flat[i + 1] || 0);
+    /* 남아 있는 0원 항목은 TOP 10 에 내보내지 않는다 */
+    if (!(b > 0)) continue;
+    entries.push({ member: String(flat[i]), balance: b });
   }
 
   /* 표시 이름: 개별 키를 MGET 한 번으로 읽기 */
@@ -245,6 +250,8 @@ async function readRank(member) {
   if (member && myIndex >= 0) {
     const mine = top.find((t) => t.me);
     const myBalance = r.length > 3 && r[3] !== null && r[3] !== undefined ? Number(r[3]) : null;
+    /* 0원이면 순위 없음(null) — 랭킹에 오르지 않은 것과 같게 내려준다 */
+    if (!(Number(myBalance) > 0)) return { top, me: null, total };
     let myName = mine ? mine.name : '';
     if (!myName) {
       const n = await kv(['GET', NAME_PREFIX + member]);
@@ -281,6 +288,7 @@ async function rank(req, res) {
     if (action === 'admin_clean_guests') return adminCleanGuests(req, res, body);
     if (action === 'admin_reset_sub') return adminResetSub(req, res, body);
     if (action === 'admin_forget_user') return adminForgetUser(req, res, body);
+    if (action === 'admin_purge_zero') return adminPurgeZero(req, res, body);
   }
 
   /* 랭킹 전체 초기화 — 사장님(ADMIN_IDS)의 텔레그램 initData 서명이 있을 때만 */
@@ -312,6 +320,24 @@ async function rank(req, res) {
     const balance = toBalance(body.balance);
     if (balance === null) return json(res, 400, { ok: false, error: 'bad_balance' });
 
+    /* 보유 칩 0원(이하) → 랭킹에 올리지 않고 기존 기록도 ZREM.
+       접속 기록(baccarat:last)은 남겨서 /통계의 이용자·최근 접속에는 계속 보인다. */
+    if (balance <= 0) {
+      await kv(['ZREM', RANK_KEY, who.member]);
+      try { await kv(['ZADD', SEEN_KEY, String(Date.now()), who.member]); } catch (e) {}
+      const rest = await readRank(who.member);
+      return json(res, 200, {
+        ok: true,
+        updatedAt: new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 16).replace('T', ' '),
+        verified: !!who.verified,
+        saved: false,
+        removed: true,
+        total: rest.total,
+        top: rest.top,
+        me: rest.me
+      });
+    }
+
     await kv(['ZADD', RANK_KEY, String(balance), who.member]);
     await kv(['SET', NAME_PREFIX + who.member, who.name, 'EX', String(NAME_TTL)]);
     await kv(['ZREMRANGEBYRANK', RANK_KEY, '0', String(-MAX_KEEP - 1)]);
@@ -335,12 +361,15 @@ async function rank(req, res) {
 /* =====================================================================
  * 사장님 전용 통계 · 채널 구독 추가 리필
  *   POST /api/baccarat-rank  { action: "sub_refill" | "admin_stats" |
- *                              "admin_clean_guests" | "admin_reset_sub" }
+ *                              "admin_clean_guests" | "admin_reset_sub" |
+ *                              "admin_forget_user" | "admin_purge_zero" }
  *
  *   · sub_refill        — initData 서명 확인 → @mungge_888 getChatMember → 1일 1회 10만 원
  *   · admin_stats       — 사장님(ADMIN_IDS)만. 그 외에는 403
  *   · admin_clean_guests— 랭킹에 쌓인 ‘게스트(익명 기기)’ 기록만 정리 (실제 유저는 유지)
  *   · admin_reset_sub   — 관리자 본인의 오늘 추가 리필 기록만 삭제 (점검용)
+ *   · admin_forget_user— 특정 텔레그램 id 의 흔적 정리 (테스트·점검 기록용)
+ *   · admin_purge_zero — 랭킹에 남아 있는 0원 이하 기록 일괄 삭제 (0원 자동 제외 이전 잔여분)
  *
  *   ⚠️ 관리자가 다른 유저에게 칩을 직접 주는 기능은 없다. 칩은 오직 sub_refill 로만 지급된다.
  * ===================================================================== */
@@ -521,6 +550,17 @@ async function adminForgetUser(req, res, body) {
   await kv(['SREM', USERS_KEY, id]);
   const stats = await buildStats();
   return json(res, 200, { ok: true, forgot: id, stats });
+}
+
+/* 관리자: 랭킹에 남아 있는 0원 이하 기록을 일괄 삭제 — 0원 자동 제외 적용 이전의 잔여분 정리 */
+async function adminPurgeZero(req, res, body) {
+  const who = adminFromBody(body);
+  if (!who.ok) return json(res, 403, { ok: false, error: 'forbidden' });
+  const raw = await kv(['ZRANGEBYSCORE', RANK_KEY, '-inf', '0']);
+  const members = Array.isArray(raw) ? raw.map(String) : [];
+  if (members.length) await kv(['ZREM', RANK_KEY, ...members]);
+  const stats = await buildStats();
+  return json(res, 200, { ok: true, removed: members.length, stats });
 }
 
 /* 채널 구독 확인 → 하루 1회 추가 리필 10만 원 */
