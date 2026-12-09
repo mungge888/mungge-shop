@@ -152,7 +152,7 @@ function memberOf(body) {
   }
   const id = String((body && body.id) || '').trim();
   if (!/^[A-Za-z0-9_-]{6,40}$/.test(id)) return { ok: false, reason: 'missing_id' };
-  return { ok: true, member: 'a:' + id, name: '게스트', verified: false };
+  return { ok: true, member: 'a:' + id, name: '게스트 ' + id.slice(-3), verified: false };
 }
 
 function parseBody(req) {
@@ -186,11 +186,11 @@ async function readRank(member) {
     entries.push({ member: String(flat[i]), balance: Number(flat[i + 1] || 0) });
   }
 
-  /* 표시 이름: 개별 키에서 한 번에 읽기 */
+  /* 표시 이름: 개별 키를 MGET 한 번으로 읽기 */
   let names = [];
   if (entries.length) {
-    names = (await kvPipe(entries.map((e) => ['GET', NAME_PREFIX + e.member]))) || [];
-    if (!Array.isArray(names)) names = [];
+    const raw = await kv(['MGET', ...entries.map((e) => NAME_PREFIX + e.member)]);
+    names = Array.isArray(raw) ? raw : [];
   }
 
   const top = entries.map((e, i) => ({
