@@ -15,7 +15,7 @@
  * ⚠️ 실제 돈·충전·환전·베팅은 없습니다. 100% 무료 연습 칩 기록만 다룹니다.
  */
 const crypto = require('crypto');
-const { kv, kvPipe, parseInitData } = require('./_admin');
+const { kv, kvPipe, parseInitData, ADMIN_IDS } = require('./_admin');
 
 const BOT_TOKEN = process.env.BACCARAT_BOT_TOKEN
   || process.env.MUNGGE365_BOT_TOKEN
@@ -226,6 +226,17 @@ async function rank(req, res) {
   }
 
   const body = req.method === 'POST' ? parseBody(req) : (req.query || {});
+
+  /* 랭킹 전체 초기화 — 사장님(ADMIN_IDS)의 텔레그램 initData 서명이 있을 때만 */
+  if (req.method === 'POST' && body.reset === true) {
+    const parsed = parseInitData(String(body.initData || ''), BOT_TOKEN);
+    if (!parsed.ok || !ADMIN_IDS.includes(String(parsed.user.id))) {
+      return json(res, 403, { ok: false, error: 'forbidden' });
+    }
+    await kv(['DEL', RANK_KEY]);
+    return json(res, 200, { ok: true, reset: true, total: 0, top: [], me: null });
+  }
+
   const who = memberOf(body);
   if (!who.ok) {
     return json(res, 400, { ok: false, error: who.reason });
