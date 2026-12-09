@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/agency-inquiry",
+      "destination": "/api/webhook?__agency=1"
+    }
+  ]
+}

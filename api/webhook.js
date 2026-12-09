@@ -4,6 +4,7 @@ const KV_URL = process.env.KV_REST_API_URL;
 const KV_TOKEN = process.env.KV_REST_API_TOKEN;
 const SHOP_URL = 'https://mungge888.github.io/mungge-shop/?v=31';
 const { recordBotUse, getStats } = require('./_stats');
+const agencyInquiry = require('./_agency');
 
 const SHOP_BTN = {
     text: '멍게샵 쇼핑몰 바로가기',
@@ -40,6 +41,14 @@ async function kv(args) {
 }
 
 module.exports = async (req, res) => {
+    /* 구축 대행 랜딩 상담 신청 — vercel.json rewrite: /api/agency-inquiry → /api/webhook?__agency=1
+       (rewrite가 query를 못 실어도 본문 모양으로 한 번 더 판별) */
+    if (req.query && req.query.__agency) return agencyInquiry(req, res);
+    if (req.method === 'POST' && req.body) {
+        let b = req.body;
+        if (typeof b === 'string') { try { b = JSON.parse(b || '{}'); } catch (e) { b = null; } }
+        if (b && typeof b === 'object' && b.contact && b.update_id === undefined) return agencyInquiry(req, res);
+    }
     if (req.method !== 'POST') return res.status(200).json({ ok: true });
     if (!BOT_TOKEN) return res.status(500).json({ ok: false });
     try {

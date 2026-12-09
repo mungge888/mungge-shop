@@ -1,5 +1,10 @@
 /* 구축 대행 랜딩(https://mungge-shop.vercel.app/agency/) 상담 신청 알림
  *
+ * Vercel Hobby 플랜은 배포당 서버리스 함수 12개까지만 허용해서(이 저장소는 이미 12개)
+ * 별도 함수 파일로 두지 못하고, api/webhook.js 가 넘겨받아 실행하는 헬퍼로 둔다.
+ *   vercel.json:  /api/agency-inquiry  →  /api/webhook?__agency=1  (rewrite)
+ *   webhook.js  :  req.query.__agency 이면 이 모듈을 호출
+ *
  * POST /api/agency-inquiry
  *   body: { industry, pkg, interests:[...], contact, message }
  *   → @MUNGGE888_BOT 으로 사장님(ADMIN_ID, 기본 8238353945)에게 알림 전송
@@ -82,7 +87,7 @@ function tgHandle(contact) {
     return s;
 }
 
-module.exports = async (req, res) => {
+module.exports = async function agencyInquiry(req, res) {
     /* ── 헬스체크 ── */
     if (req.method === 'GET' || req.method === 'HEAD') {
         const out = { ok: true, ready: !!BOT_TOKEN };
