@@ -280,6 +280,7 @@ async function rank(req, res) {
     if (action === 'admin_stats') return adminStats(req, res, body);
     if (action === 'admin_clean_guests') return adminCleanGuests(req, res, body);
     if (action === 'admin_reset_sub') return adminResetSub(req, res, body);
+    if (action === 'admin_forget_user') return adminForgetUser(req, res, body);
   }
 
   /* 랭킹 전체 초기화 — 사장님(ADMIN_IDS)의 텔레그램 initData 서명이 있을 때만 */
@@ -505,6 +506,21 @@ async function adminResetSub(req, res, body) {
   const key = SUB_KEY_PREFIX + kstDateNow() + ':' + String(who.user.id);
   await kv(['DEL', key]);
   return json(res, 200, { ok: true, reset: true, key: key.replace(/:\d+$/, ':*') });
+}
+
+/* 관리자: 특정 텔레그램 id 의 흔적을 지운다 (테스트·점검 기록 정리용, 칩 지급 아님) */
+async function adminForgetUser(req, res, body) {
+  const who = adminFromBody(body);
+  if (!who.ok) return json(res, 403, { ok: false, error: 'forbidden' });
+  const id = String((body && body.userId) || '').trim();
+  if (!/^\d{3,20}$/.test(id)) return json(res, 400, { ok: false, error: 'bad_user' });
+  const member = 'u:' + id;
+  await kv(['ZREM', RANK_KEY, member]);
+  await kv(['DEL', NAME_PREFIX + member]);
+  await kv(['ZREM', SEEN_KEY, member]);
+  await kv(['SREM', USERS_KEY, id]);
+  const stats = await buildStats();
+  return json(res, 200, { ok: true, forgot: id, stats });
 }
 
 /* 채널 구독 확인 → 하루 1회 추가 리필 10만 원 */
