@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0D12">
+<!-- +888 멍게샵 미니앱 build v=31 (2026-12-09) · 상세창 상세컷(data/detail) 전체 연결 -->
 <meta property="og:title" content="+888 멍게샵 · 병행수입 하이엔드 셀렉트 샵">
 <meta property="og:description" content="패딩·니트·데님·신발·가방·시계 전 카테고리. 1:1 실사 검수 후 발송.">
 <meta name="description" content="+888 멍게샵 — 병행수입 하이엔드 셀렉트 샵. 1:1 실사 검수 후 발송.">
@@ -1454,11 +1455,102 @@ function payBoxHTML(){
   return walletCardHTML();
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   상세컷(디테일 사진) — 상품 200개 단위 정적 조각
+   ──────────────────────────────────────────────────────────────────
+   목록용 data/products_bulk.json 은 1장(imgUrl)만 들고 있고,
+   엑셀 `상품상세정보` 안의 사진(상품당 2~70장)은 data/detail/{ov|kr}/{번호//200}.json 에
+   나눠 두었습니다(ov = 해외 샵, kr = 국내 샵). 상세창을 열 때 그 조각 하나(≈150KB)만
+   받아오고, 받은 조각은 메모리에 남겨 같은 구역 상품은 다시 받지 않습니다.
+   ================================================================ */
+const DETAIL_CHUNK = 200;
+const DETAIL_VERSION = '20261209';
+const DETAIL_SOURCES = [
+  'data/detail/',
+  'https://mungge888.github.io/mungge-shop/data/detail/',
+  'https://mungge-shop.vercel.app/data/detail/'
+];
+const DETAIL_CACHE = new Map();
+let sheetOpenToken = 0;
+
+/* 상품 → imweb 상품번호 (정적 카탈로그는 id="b<번호>", 봇 등록 상품은 srcId) */
+function imwebNo(p){
+  if (!p) return 0;
+  if (p.srcId && /^\d+$/.test(String(p.srcId))) return Number(p.srcId);
+  if (/^b\d+$/.test(p.id || '')) return Number(String(p.id).slice(1));
+  if (p.ship === 'overseas' && p.seq && /^\d{5}$/.test(String(p.seq))) return Number(p.seq);
+  return 0;
+}
+
+async function detailChunk(kind, key){
+  const cacheKey = kind + '/' + key;
+  if (!DETAIL_CACHE.has(cacheKey)){
+    let chunk = null;
+    for (const base of DETAIL_SOURCES){
+      try {
+        const res = await fetch(base + kind + '/' + key + '.json?v=' + DETAIL_VERSION);
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (data && typeof data === 'object'){ chunk = data; break; }
+      } catch (e) {}
+    }
+    DETAIL_CACHE.set(cacheKey, chunk || {});
+  }
+  return DETAIL_CACHE.get(cacheKey);
+}
+
+/* 해외 샵·국내 샵은 상품번호가 서로 겹치므로 배송 구분으로 먼저 찾고, 없으면 반대쪽도 봅니다. */
+async function detailCuts(p){
+  const no = imwebNo(p);
+  if (!no) return null;
+  const key = Math.floor(no / DETAIL_CHUNK);
+  const order = (p.ship === 'kr') ? ['kr', 'ov'] : ['ov', 'kr'];
+  for (const kind of order){
+    const chunk = await detailChunk(kind, key);
+    const list = chunk && chunk[String(no)];
+    if (Array.isArray(list) && list.length) return list;
+  }
+  return null;
+}
+
+function sheetImgHTML(p, imgs){
+  const alt = String(p.title || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  const dots = imgs.length > 1 && imgs.length <= 15
+    ? `<div class="sheet-dots" id="sheetDots">${imgs.map((_, idx) => `<span class="sheet-dot${idx===0?' on':''}"></span>`).join('')}</div>`
+    : '';
+  return `
+      <div class="sheet-track" id="sheetTrack">
+        ${imgs.map((u, idx) => `<div class="sheet-slide"><img src="${u}" alt="${alt} ${idx+1}" width="520" height="520"${idx < 2 ? '' : ' loading="lazy"'} decoding="async"></div>`).join('')}
+      </div>
+      ${imgs.length > 1 ? `<span class="sheet-count" id="sheetCount">1 / ${imgs.length}</span>` : ''}
+      ${dots}
+      <button class="sheet-close" type="button" aria-label="닫기" data-close>✕</button>`;
+}
+
+function mountSheetImgs(p, imgs, keepIndex){
+  const box = $('#sheetImg');
+  if (!box) return;
+  box.innerHTML = sheetImgHTML(p, imgs);
+  const track = $('#sheetTrack');
+  if (!track) return;
+  const cnt = $('#sheetCount');
+  const dots = $('#sheetDots');
+  const total = imgs.length;
+  const sync = () => {
+    const w = track.clientWidth || 1;
+    const i = Math.max(0, Math.min(total - 1, Math.round(track.scrollLeft / w)));
+    if (cnt) cnt.textContent = `${i + 1} / ${total}`;
+    if (dots) [...dots.children].forEach((d, idx) => d.classList.toggle('on', idx === i));
+  };
+  if (total > 1) track.addEventListener('scroll', sync, { passive: true });
+  if (keepIndex > 0) requestAnimationFrame(() => { track.scrollLeft = keepIndex * (track.clientWidth || 1); sync(); });
+}
+
 function openSheet(id){
   const p = PRODUCTS.find(x => x.id === id);
   if (!p) return;
   const imgSrc = p.imgUrl || IMAGES[p.img] || IMAGES.avatar;
-  const imgs = (Array.isArray(p.images) && p.images.length) ? p.images : [imgSrc];
+  const imgs = (Array.isArray(p.images) && p.images.length) ? p.images.slice() : [imgSrc];
   const colors = p.colors || [];
   const sizes = p.sizes || [];
   sheetData = { product:p, size:'', color:colors[0] || null, pay:'USDT' };
@@ -1466,14 +1558,7 @@ function openSheet(id){
   const sizePh = sizes.length ? `사이즈 입력 (예: ${sizeHint})` : '사이즈 입력 (예: 260, M / FREE)';
 
   sheetInner.innerHTML = `
-    <div class="sheet-img">
-      <div class="sheet-track" id="sheetTrack">
-        ${imgs.map((u, idx) => `<div class="sheet-slide"><img src="${u}" alt="${p.title} ${idx+1}" width="520" height="520"></div>`).join('')}
-      </div>
-      ${imgs.length > 1 ? `<span class="sheet-count" id="sheetCount">1 / ${imgs.length}</span>
-      <div class="sheet-dots" id="sheetDots">${imgs.map((_, idx) => `<span class="sheet-dot${idx===0?' on':''}"></span>`).join('')}</div>` : ''}
-      <button class="sheet-close" type="button" aria-label="닫기" data-close>✕</button>
-    </div>
+    <div class="sheet-img" id="sheetImg"></div>
     <div class="sheet-body">
       <div class="sheet-meta"><span class="sheet-line">${p.line || ''}</span><span class="ship-pill ${shipKey(p)}">${shipLabel(p)}</span>${isAdminUser() ? `<span class="adm-chips"><button class="adm-price-chip" type="button" data-price>💰 금액 수정</button><button class="adm-del-chip" type="button" data-del>🗑 상품 삭제</button></span>` : ''}</div>
       <h2 class="sheet-title" id="sheetTitle">${p.title}</h2>
@@ -1524,17 +1609,22 @@ function openSheet(id){
   sheetEl.classList.add('open');
   document.body.style.overflow = 'hidden';
   sheetEl.scrollTop = 0;
-  const track = $('#sheetTrack');
-  if (track && imgs.length > 1) {
-    track.addEventListener('scroll', () => {
-      const w = track.clientWidth || 1;
-      const i = Math.max(0, Math.min(imgs.length - 1, Math.round(track.scrollLeft / w)));
-      const cnt = $('#sheetCount');
-      if (cnt) cnt.textContent = `${i + 1} / ${imgs.length}`;
-      const dots = $('#sheetDots');
-      if (dots) [...dots.children].forEach((d, idx) => d.classList.toggle('on', idx === i));
-    }, { passive: true });
+  mountSheetImgs(p, imgs, 0);
+
+  /* 상세컷 조각을 받아오면 슬라이더를 전체 사진으로 바꿔 끼웁니다 (보던 위치 유지) */
+  const token = ++sheetOpenToken;
+  if (imwebNo(p)){
+    const baseCount = imgs.length;
+    const cur = $('#sheetTrack');
+    const atIndex = cur ? Math.max(0, Math.round(cur.scrollLeft / (cur.clientWidth || 1))) : 0;
+    detailCuts(p).then(list => {
+      if (!list || token !== sheetOpenToken) return;
+      if (!sheetEl.classList.contains('open') || !sheetData || sheetData.product !== p) return;
+      if (list.length <= baseCount) return;
+      mountSheetImgs(p, list, atIndex);
+    }).catch(() => {});
   }
+
   if (tgApp() && tgApp().BackButton) { try { tgApp().BackButton.show(); } catch(e){} }
   haptic('medium');
 }
