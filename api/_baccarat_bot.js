@@ -233,6 +233,15 @@ async function rank(req, res) {
 
   let saved = false;
   if (req.method === 'POST') {
+    /* balance:-1 → 내 랭킹 기록 초기화(본인 항목만 삭제) */
+    if (String(body.balance) === '-1') {
+      await kv(['ZREM', RANK_KEY, who.member]);
+      await kv(['DEL', NAME_PREFIX + who.member]);
+      const rest = await readRank(who.member);
+      return json(res, 200, {
+        ok: true, removed: true, total: rest.total, top: rest.top, me: rest.me
+      });
+    }
     const balance = toBalance(body.balance);
     if (balance === null) return json(res, 400, { ok: false, error: 'bad_balance' });
 
